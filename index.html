@@ -316,9 +316,15 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 #pv-shared{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow:auto;padding:20px}
 #pv-shared .pv-wrap{max-width:900px;margin:0 auto}
 #pv-shared input,#pv-shared textarea{width:100%;margin:5px 0 12px}
-#pv-shared article{display:block;margin:10px 0}
-#pv-shared article:before{display:none}
-#pv-shared .pv-actions{display:flex;gap:8px;flex-wrap:wrap}
+#pv-items{display:grid;grid-template-columns:1fr;gap:0;counter-reset:n;border-top:2px solid var(--ink)}
+#pv-shared article{counter-increment:n;display:grid;grid-template-columns:44px 1fr auto;column-gap:14px;align-content:start;margin:0;padding:16px 4px;border:0;border-bottom:1px solid var(--edge);border-radius:0;overflow-wrap:anywhere}
+#pv-shared article:before{display:block;content:counter(n,decimal-leading-zero);grid-row:1/4;font:600 13px 'IBM Plex Mono',monospace;color:var(--acc)}
+#pv-shared article>h3,#pv-shared article>small,#pv-shared article>p{grid-column:2;margin:0}
+#pv-shared article>h3{font-size:18px}
+#pv-shared article>p{max-width:65ch}
+#pv-shared article>.pv-actions{grid-column:3;grid-row:1/4;align-self:center;display:flex;gap:8px;flex-wrap:wrap}
+#pv-shared article pre{grid-column:2/4;max-height:120px;white-space:pre-wrap}
+@media(max-width:760px){#pv-shared article{grid-template-columns:32px 1fr}#pv-shared article>.pv-actions{grid-column:2;grid-row:auto;margin-top:10px}#pv-shared article pre{grid-column:2}}
 #pv-shared .pv-status{color:var(--mute);margin:10px 0}
 </style>
 <section id="pv-shared" aria-label="Community prompts">
@@ -422,7 +428,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   const {data,error}=await client.from('prompts').select('id,title,description,content,tags,published,created_at,updated_at').order('updated_at',{ascending:false});
   if(error){status('Could not load prompts: '+error.message+' — Check that supabase/schema.sql was executed.');return;}
   rows=data||[];status(rows.length+' shared prompt(s).');
-  $id('pv-items').innerHTML=rows.map(row=>'<article><h3>'+safe(row.title)+'</h3><p class="m">'+safe(row.description)+'</p><pre>'+safe(row.content)+'</pre><small>'+safe(row.tags)+'</small><div class="pv-actions"><button data-pv-copy="'+safe(row.id)+'">Copy</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No published prompts yet.</p>';
+  $id('pv-items').innerHTML=rows.filter(row=>row.published||admin()).map(row=>'<article><h3>'+safe(row.title)+'</h3><small>'+safe(row.tags||'Community prompt')+'</small><p class="m">'+safe(row.description||row.content.slice(0,160))+'</p><div class="pv-actions"><button class="p" data-pv-copy="'+safe(row.id)+'">Copy prompt</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No published prompts yet.</p>';
  }
  $id('pv-close').addEventListener('click',close);
  $id('pv-cancel').addEventListener('click',clearForm);
