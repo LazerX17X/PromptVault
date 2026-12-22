@@ -463,7 +463,6 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
 })();
 </script>
-\n
 <style>
 #app{visibility:visible}
 #pv-cookie-banner{position:fixed;z-index:100001;left:14px;right:14px;bottom:14px;margin:auto;max-width:760px;background:var(--panel,#1b1d1f);color:var(--ink,#edece7);border:1px solid var(--edge,#555);box-shadow:0 12px 40px #0008;padding:18px;border-radius:12px}
