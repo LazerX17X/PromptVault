@@ -66,7 +66,7 @@ h3.w{font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spa
 <div id="app">
 <nav aria-label="Library"></nav>
 <main>
-<div class="row"><button id="menu" data-a="menu">Menu</button><input id="q" type="search" placeholder="Search titles, content, tags, files" aria-label="Search"><button data-a="view" data-id="must">Must have</button><button class="p" data-a="new">New prompt</button><button data-a="up">Upload files</button></div>
+<div class="row"><button id="menu" data-a="menu">Menu</button><input id="q" type="search" placeholder="Search titles, content, tags, files" aria-label="Search"><button data-a="view" data-id="must">Must have</button><button data-a="shared">Community prompts</button><button class="p" data-a="new">New prompt</button><button data-a="up">Upload files</button></div>
 <h1 id="h"></h1><div id="sum" class="m"></div>
 <div class="row"><select id="tag" aria-label="Filter by tag"></select><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Alphabetical</option><option value="used">Recently used</option><option value="most">Most used</option></select><button data-a="layout">Grid or list</button></div>
 <div id="list"></div>
@@ -408,5 +408,91 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 })();
 </script>
 
-</body>
+
+<!-- PromptVault shared library: Supabase-backed public read / admin-only write -->
+<style>
+#pv-shared{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow:auto;padding:20px}
+#pv-shared .pv-wrap{max-width:900px;margin:0 auto}
+#pv-shared input,#pv-shared textarea{width:100%;margin:5px 0 12px}
+#pv-shared article{display:block;margin:10px 0}
+#pv-shared article:before{display:none}
+#pv-shared .pv-actions{display:flex;gap:8px;flex-wrap:wrap}
+#pv-shared .pv-status{color:var(--mute);margin:10px 0}
+</style>
+<section id="pv-shared" aria-label="Community prompts">
+ <div class="pv-wrap">
+  <div class="row"><h1 style="margin:12px 0;flex:1">Community prompts</h1><button id="pv-close">Back to my vault</button></div>
+  <p class="m">Published prompts are visible to everyone. Only the PromptVault administrator can create, edit or delete shared prompts.</p>
+  <div id="pv-auth" class="row"></div>
+  <div id="pv-editor" hidden>
+   <h3 id="pv-form-title">Publish a prompt</h3>
+   <label>Title<input id="pv-title" maxlength="200" required></label>
+   <label>Description<input id="pv-desc" maxlength="500></label>
+   <label>Prompt<textarea id="pv-content" rows="8" maxlength="50000" required></textarea></label>
+   <label>Tags<input id="pv-tags" placeholder="AI, writing, coding"></label>
+   <label><input id="pv-published" type="checkbox" checked style="width:auto"> Published (visible to visitors)</label>
+   <div class="pv-actions"><button class="p" id="pv-save">Save prompt</button><button id="pv-cancel">Cancel</button></div>
+  </div>
+  <div class="pv-actions" id="pv-admin-actions"></div>
+  <p class="pv-status" id="pv-status" role="status">Connecting…</p>
+  <div id="pv-items"></div>
+ </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+ const URL='https://jppameridmjxuincxuke.supabase.co';
+ const KEY='sb_publishable_v6TSPutLs6VU-j8UCpgAOpg_eyHwv8kY';
+ const ADMIN='lestadgrabowski120@gmail.com';
+ const $id=id=>document.getElementById(id);
+ const root=$id('pv-shared');
+ if(!root || !window.supabase) return;
+ const client=window.supabase.createClient(URL,KEY);
+ let current=null, editing=null, rows=[];
+ const status=t=>$id('pv-status').textContent=t;
+ const admin=()=>!!current && (current.email||'').toLowerCase()===ADMIN;
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const close=()=>root.style.display='none';
+ function open(){root.style.display='block';load();}
+ function clearForm(){editing=null;$id('pv-form-title').textContent='Publish a prompt';['pv-title','pv-desc','pv-content','pv-tags'].forEach(x=>$id(x).value='');$id('pv-published').checked=true;$id('pv-editor').hidden=true;}
+ function form(row){editing=row?.id||null;$id('pv-form-title').textContent=row?'Edit prompt':'Publish a prompt';$id('pv-title').value=row?.title||'';$id('pv-desc').value=row?.description||'';$id('pv-content').value=row?.content||'';$id('pv-tags').value=row?.tags||'';$id('pv-published').checked=row?.published??true;$id('pv-editor').hidden=false;}
+ async function authUI(){
+  const {data:{session}}=await client.auth.getSession();current=session?.user||null;
+  $id('pv-auth').innerHTML=admin()
+   ? '<span>Signed in as administrator</span><button id="pv-logout">Sign out</button>'
+   : '<input id="pv-email" type="email" placeholder="Administrator email" aria-label="Administrator email" style="max-width:280px"><button id="pv-login">Send sign-in link</button>';
+  $id('pv-admin-actions').innerHTML=admin()?'<button class="p" id="pv-new">+ New shared prompt</button>':'';
+  $id('pv-login')?.addEventListener('click',async()=>{const email=$id('pv-email').value.trim().toLowerCase();if(email!==ADMIN){status('This email is not the configured administrator.');return;}const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});status(error?'Sign-in failed: '+error.message:'A sign-in link was sent. Check your email.');});
+  $id('pv-logout')?.addEventListener('click',async()=>{await client.auth.signOut();await authUI();await load();});
+  $id('pv-new')?.addEventListener('click',()=>form(null));
+ }
+ async function load(){
+  status('Loading published prompts…');
+  await authUI();
+  const {data,error}=await client.from('prompts').select('id,title,description,content,tags,published,created_at,updated_at').order('updated_at',{ascending:false});
+  if(error){status('Could not load prompts: '+error.message+' — Check that supabase/schema.sql was executed.');return;}
+  rows=data||[];status(rows.length+' shared prompt(s).');
+  $id('pv-items').innerHTML=rows.map(row=>'<article><h3>'+safe(row.title)+'</h3><p class="m">'+safe(row.description)+'</p><pre>'+safe(row.content)+'</pre><small>'+safe(row.tags)+'</small><div class="pv-actions"><button data-pv-copy="'+safe(row.id)+'">Copy</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No published prompts yet.</p>';
+ }
+ $id('pv-close').addEventListener('click',close);
+ $id('pv-cancel').addEventListener('click',clearForm);
+ $id('pv-save').addEventListener('click',async()=>{
+  if(!admin()){status('Administrator sign-in required.');return;}
+  const title=$id('pv-title').value.trim(),content=$id('pv-content').value.trim();
+  if(!title||!content){status('Title and prompt are required.');return;}
+  const payload={title,description:$id('pv-desc').value.trim(),content,tags:$id('pv-tags').value.trim(),published:$id('pv-published').checked,updated_at:new Date().toISOString()};
+  const result=editing?await client.from('prompts').update(payload).eq('id',editing):await client.from('prompts').insert(payload);
+  if(result.error){status('Save failed: '+result.error.message);return;}
+  clearForm();await load();
+ });
+ $id('pv-items').addEventListener('click',async e=>{
+  const copy=e.target.closest('[data-pv-copy]');if(copy){const row=rows.find(x=>x.id===copy.dataset.pvCopy);if(row){try{await navigator.clipboard.writeText(row.content);status('Prompt copied.');}catch{status('Copy unavailable in this browser.');}}return;}
+  const edit=e.target.closest('[data-pv-edit]');if(edit&&admin()){form(rows.find(x=>x.id===edit.dataset.pvEdit));return;}
+  const del=e.target.closest('[data-pv-delete]');if(del&&admin()&&confirm('Delete this shared prompt?')){const {error}=await client.from('prompts').delete().eq('id',del.dataset.pvDelete);if(error)status('Delete failed: '+error.message);else await load();}
+ });
+ client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
+})();
+</script>
+\n</body>
 </html>
