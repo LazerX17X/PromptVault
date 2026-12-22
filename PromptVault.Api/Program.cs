@@ -43,7 +43,14 @@ app.MapGet("/api/health", () => Results.Ok(new
 })).AllowAnonymous();
 
 var community = app.MapGroup("/api/community-prompts")
-    .RequireRateLimiting("api");
+    .RequireRateLimiting("api")
+    .AddEndpointFilter(async (context, next) =>
+    {
+        var authorization = context.HttpContext.Request.Headers.Authorization.ToString();
+        if (!authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            return Results.Unauthorized();
+        return await next(context);
+    });
 
 community.MapGet("/", async (
     HttpContext context,
