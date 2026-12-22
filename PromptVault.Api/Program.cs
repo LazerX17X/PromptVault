@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.HttpOverrides;
 using PromptVault.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
