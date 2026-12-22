@@ -1,8 +1,13 @@
 using System.Text.Json;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using PromptVault.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Render injects PORT (default 10000). Bind explicitly to all interfaces.
+var port = Environment.GetEnvironmentVariable("PORT") ?? "10000";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddProblemDetails();
 builder.Services.AddHttpClient("supabase", client =>
