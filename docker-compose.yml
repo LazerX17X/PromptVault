@@ -1,0 +1,10 @@
+services:
+  promptvault:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Supabase__Url: ${SUPABASE_URL}
+      Supabase__PublishableKey: ${SUPABASE_PUBLISHABLE_KEY}
+    restart: unless-stopped
