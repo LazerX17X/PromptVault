@@ -311,7 +311,7 @@ editor=!!await user?.canEdit();col=db.collection('musthave');
 col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||''),content:String(d.data().content||'')}));state='No prompts yet.';render()},()=>{state='Could not load these prompts.';render()})})()})();
 </script>
 
-<!-- PromptVault shared library: Supabase-backed public read / admin-only write -->
+<!-- PromptVault shared library: public read and public prompt submissions; admin-only moderation -->
 <style>
 #pv-shared{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow:auto;padding:20px}
 #pv-shared .pv-wrap{max-width:900px;margin:0 auto}
@@ -324,7 +324,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 <section id="pv-shared" aria-label="Community prompts">
  <div class="pv-wrap">
   <div class="row"><h1 style="margin:12px 0;flex:1">Community prompts</h1><button id="pv-close">Back to my vault</button></div>
-  <p class="m">All published prompts are visible to everyone. Only the PromptVault administrator can publish, edit or delete shared prompts. Use the migration button to publish prompts saved on this device.</p>
+  <p class="m">Everyone can publish prompts here without an account. Submissions are public immediately. Only the administrator can edit or delete shared prompts.</p>
   <div id="pv-auth" class="row"></div>
   <div id="pv-editor" hidden>
    <h3 id="pv-form-title">Publish a prompt</h3>
@@ -363,7 +363,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   $id('pv-auth').innerHTML=admin()
    ? '<span>Signed in as administrator</span><button id="pv-logout">Sign out</button>'
    : '<input id="pv-email" type="email" placeholder="Administrator email" aria-label="Administrator email" style="max-width:280px"><button id="pv-login">Send sign-in link</button>';
-  $id('pv-admin-actions').innerHTML=admin()?'<button class="p" id="pv-new">+ New shared prompt</button><button id="pv-publish-local">Publish all prompts from this device</button>':'';
+  $id('pv-admin-actions').innerHTML='<button class="p" id="pv-new">+ Publish a prompt</button>'+(admin()?'<button id="pv-publish-local">Import prompts from this device</button>':'');
   $id('pv-login')?.addEventListener('click',async()=>{const email=$id('pv-email').value.trim().toLowerCase();if(email!==ADMIN){status('This email is not the configured administrator.');return;}const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});status(error?'Sign-in failed: '+error.message:'A sign-in link was sent. Check your email.');});
   $id('pv-logout')?.addEventListener('click',async()=>{await client.auth.signOut();await authUI();await load();});
   $id('pv-new')?.addEventListener('click',()=>form(null));
@@ -402,7 +402,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   if(!confirm('Publish '+localPrompts.length+' prompts from this device so everyone can see them? Personal notes, favorites and files will not be uploaded.'))return;
   status('Checking existing public prompts…');
   let existing;
-  try{existing=await api('/');}catch(error){status('Could not read the public library: '+error.message);return;}
+  try{const result=await client.from('prompts').select('title,content');if(result.error)throw result.error;existing=result.data||[];}catch(error){status('Could not read the public library: '+error.message);return;}
   const key=p=>String(p.title||'').trim().toLowerCase()+'\\n'+String(p.content||'').trim();
   const known=new Set((existing||[]).map(key));
   let added=0,skipped=0,failed=0;
@@ -410,7 +410,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
    const signature=key(item);
    if(known.has(signature)){skipped++;continue;}
    const payload={title:String(item.title).trim(),description:String(item.desc||'').slice(0,500),content:String(item.content).trim(),tags:String(item.tags||'').slice(0,500),published:true,updated_at:new Date().toISOString()};
-   try{await api('/',{method:'POST',body:JSON.stringify(payload)});known.add(signature);added++;}
+   try{const result=await client.from('prompts').insert(payload);if(result.error)throw result.error;known.add(signature);added++;}
    catch(error){failed++;status('Publishing: '+added+' added, '+skipped+' already existed, '+failed+' failed. '+error.message);}
   }
   await load();
@@ -427,10 +427,11 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  $id('pv-close').addEventListener('click',close);
  $id('pv-cancel').addEventListener('click',clearForm);
  $id('pv-save').addEventListener('click',async()=>{
-  if(!admin()){status('Administrator sign-in required.');return;}
+  if(editing&&!admin()){status('Only the administrator can edit shared prompts.');return;}
   const title=$id('pv-title').value.trim(),content=$id('pv-content').value.trim();
   if(!title||!content){status('Title and prompt are required.');return;}
   const payload={title,description:$id('pv-desc').value.trim(),content,tags:$id('pv-tags').value.trim(),published:$id('pv-published').checked,updated_at:new Date().toISOString()};
+  if(!editing)payload.published=true;
   const result=editing?await client.from('prompts').update(payload).eq('id',editing):await client.from('prompts').insert(payload);
   if(result.error){status('Save failed: '+result.error.message);return;}
   clearForm();await load();
