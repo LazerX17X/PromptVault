@@ -12,14 +12,14 @@ RUN dotnet publish PromptVault.Api/PromptVault.Api.csproj \
     --output /app/publish \
     /p:UseAppHost=false
 
-# Run with the smaller ASP.NET Core 10 runtime image.
+# Run with the ASP.NET Core 10 runtime.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
-# Koyeb will route HTTP traffic to this container port.
-ENV ASPNETCORE_HTTP_PORTS=8080
+# Render provides PORT (10000 by default); local Docker uses 8080 via compose.
 ENV ASPNETCORE_ENVIRONMENT=Production
-EXPOSE 8080
+ENV PORT=10000
+EXPOSE 10000
 
 COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "PromptVault.Api.dll"]
