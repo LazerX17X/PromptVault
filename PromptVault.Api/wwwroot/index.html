@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PromptVault</title>
+<meta name="claude:search" content="A local-first vault for AI prompts and files. It has a dashboard, nested categories, collections, tag filter, prompt variables, version history, image, text and PDF previews and backups, in seven languages. A private prompt library and file manager stored in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#15161c;--panel:#1e2029;--line:#32354333;--edge:#383b4a;--ink:#eceef5;--mute:#9a9fb3;--acc:#8b7cff;--on:#12101f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f6fa;--panel:#fff;--edge:#d8dae5;--ink:#1b1d27;--mute:#5d6276;--acc:#5946d6;--on:#fff;color-scheme:light}}
+:root[data-theme=light]{--bg:#f5f6fa;--panel:#fff;--edge:#d8dae5;--ink:#1b1d27;--mute:#5d6276;--acc:#5946d6;--on:#fff;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer;min-height:40px}.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+nav{border-right:1px solid var(--edge);padding:16px;overflow:auto}
+nav button{border:0;background:none;text-align:left}nav .v{display:block;width:100%}
+.on{color:var(--acc);font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tree{display:flex;align-items:center}.tree button{padding:6px}.tree .n{flex:1;min-width:0}
+main{padding:16px;min-width:0}#q{flex:1;min-width:160px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+#list.l{grid-template-columns:1fr}
+article{background:var(--panel);border:1px solid var(--edge);border-top:3px solid var(--c);border-radius:10px;padding:14px;overflow-wrap:anywhere}
+h1{font-size:24px;margin:16px 0 4px}h3{margin:0 0 4px;font-size:16px}small,.m{color:var(--mute)}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:12px;width:min(640px,94vw)}
+dialog label{display:block;margin:10px 0}dialog :is(input:not([type=checkbox],[type=color]),select,textarea){display:block;width:100%}
+pre{white-space:pre-wrap;background:var(--panel);padding:10px;border-radius:8px;max-height:240px;overflow:auto}img,canvas{max-width:100%}.w{grid-column:1/-1;margin:6px 0 0}
+#menu{display:none}#toast{position:fixed;bottom:0;right:12px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));color:var(--acc);font-weight:600}
+@media(max-width:760px){#app{display:block}nav{display:none}.open nav{display:block}#menu{display:inline-block}}
+</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{--bg:#131415;--panel:#1b1d1f;--edge:#35383c;--ink:#edece7;--mute:#94979b;--acc:#ff5b1f;--on:#140a05}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#dfe0dc;--panel:#eceeea;--edge:#b3b6b1;--ink:#141515;--mute:#54585a;--acc:#b93a00;--on:#fff}}
+:root[data-theme=light]{--bg:#dfe0dc;--panel:#eceeea;--edge:#b3b6b1;--ink:#141515;--mute:#54585a;--acc:#b93a00;--on:#fff}
+button,select,input,textarea,dialog,pre{border-radius:2px}
+button,select,small,#sum{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12.5px}
+button{background:transparent;letter-spacing:.02em}button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.p,.p:hover{background:var(--acc);border-color:var(--acc);color:var(--on)}
+#app{grid-template-columns:250px 1fr}nav{background:var(--panel);padding:0 0 20px}
+nav::before{content:'PromptVault';display:block;font:700 26px 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em;padding:22px 18px;border-bottom:4px solid var(--acc);margin-bottom:10px}
+nav .v{padding:8px 18px;border:0;border-inline-start:3px solid transparent;border-radius:0}nav .v.on{border-inline-start-color:var(--acc);background:var(--bg);font-weight:600}
+nav>.row,nav>.tree,nav>p{padding-inline:12px}nav hr{border:0;border-top:1px solid var(--edge)}
+main{padding:20px clamp(14px,3vw,40px);max-width:1150px;width:100%}
+#q{border:0;border-bottom:2px solid var(--ink);background:transparent;border-radius:0}
+h1{font:700 clamp(38px,6vw,68px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.04em;margin:34px 0 10px}
+#sum{margin-bottom:14px}
+#list{grid-template-columns:1fr;gap:0;counter-reset:n;border-top:2px solid var(--ink)}
+article{counter-increment:n;display:grid;grid-template-columns:44px 1fr auto;column-gap:14px;align-content:start;padding:16px 4px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+article:hover{background:var(--panel)}
+article::before{content:counter(n,decimal-leading-zero);grid-row:1/4;font:600 13px 'IBM Plex Mono',monospace;color:var(--acc)}
+article>h3,article>small,article>p{grid-column:2;margin:0}article>h3{font-size:18px}article>p{max-width:65ch}
+article>.row{grid-column:3;grid-row:1/4;align-self:center}
+h3.w{font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin:30px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+#list.l{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:20px}#list.l article{grid-template-columns:36px 1fr}#list.l article>.row{grid-column:2;grid-row:auto;margin-top:10px}
+.tiles{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-bottom:1px solid var(--edge)}
+#list .tile{border:0;border-inline-end:1px solid var(--edge);border-radius:0;text-align:start;padding:18px 12px}
+.tile b{display:block;font:700 52px/1 'Bricolage Grotesque',system-ui,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;border-bottom:1px solid var(--edge)}.chips .on{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){#app{display:block}article,#list.l article{grid-template-columns:32px 1fr}article>.row{grid-column:2;grid-row:auto;margin-top:10px}}
+</style>
+</head>
+<body>
+<div id="app">
+<nav aria-label="Library"></nav>
+<main>
+<div class="row"><button id="menu" data-a="menu">Menu</button><input id="q" type="search" placeholder="Search titles, content, tags, files" aria-label="Search"><button data-a="view" data-id="must">Must have</button><button data-a="shared">Community prompts</button><button class="p" data-a="new">New prompt</button><button data-a="up">Upload files</button></div>
+<h1 id="h"></h1><div id="sum" class="m"></div>
+<div class="row"><select id="tag" aria-label="Filter by tag"></select><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Alphabetical</option><option value="used">Recently used</option><option value="most">Most used</option></select><button data-a="layout">Grid or list</button></div>
+<div id="list"></div>
+</main>
+</div>
+<input id="file" type="file" multiple hidden>
+<dialog id="d"></dialog><div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let items=[],cats=[],cols=[],db,view='home',layout='',closed=new Set,dl=null;
+const MAX=10*1048576,d=$('#d');
+const say=t=>{$('#toast').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('#toast').textContent='',4000)};
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function write(store,val,del){if(!db)return true;try{const t=db.transaction(store,'readwrite');del?t.objectStore(store).delete(val):t.objectStore(store).put(val);await new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error)});return true}catch(e){say('Not saved. Browser storage may be full.');return false}}
+const path=id=>{const c=cats.find(c=>c.id===id);return c?(c.parent?path(c.parent)+' / ':'')+c.name:''};
+const under=id=>[id,...cats.filter(c=>c.parent===id).flatMap(c=>under(c.id))];
+const catOpts=(sel,skip=[],none='Uncategorized')=>`<option value="">${none}</option>`+cats.filter(c=>!skip.includes(c.id)).map(c=>`<option value="${esc(c.id)}" ${c.id===sel?'selected':''}>${esc(path(c.id))}</option>`).join('');
+function tree(p='',depth=0){return cats.filter(c=>(c.parent||'')===p).map(c=>{const kids=cats.some(k=>k.parent===c.id),ids=under(c.id);return `<div class="tree" style="padding-left:${Math.min(depth,6)*12}px"><button data-a="fold" data-id="${esc(c.id)}" aria-label="Expand or collapse">${kids?(closed.has(c.id)?'▸':'▾'):'•'}</button><button class="n ${view===c.id?'on':''}" data-a="view" data-id="${esc(c.id)}" style="color:${esc(c.color)}">${esc(c.name)} <small>${items.filter(i=>!i.archived&&ids.includes(i.cat)).length}</small></button><button data-a="cat" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">⋯</button></div>`+(closed.has(c.id)?'':tree(c.id,depth+1))}).join('')}
+const names={home:'Dashboard',all:'All resources',prompt:'Prompts',file:'Files',fav:'Favorites',recent:'Recently used',arch:'Archive'};
+function render(){
+$('nav').innerHTML=Object.entries(names).map(([k,v])=>`<button class="v ${view===k?'on':''}" data-a="view" data-id="${k}">${v}</button>`).join('')+`<hr><div class="row"><b>Categories</b><button data-a="cat">Add</button></div>${tree()}<hr><div class="row"><b>Collections</b><button data-a="col">Add</button></div>${cols.map(c=>`<div class="tree"><button class="n ${view===c.id?'on':''}" data-a="view" data-id="${esc(c.id)}">${esc(c.name)} <small>${items.filter(i=>!i.archived&&i.cols?.includes(c.id)).length}</small></button><button data-a="col" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">⋯</button></div>`).join('')}<hr><button class="v" data-a="export">Export backup</button><button class="v" data-a="import">Import backup</button><button class="v" data-a="theme">Light or dark</button><p><small>Private: saved only in this browser, not encrypted and not synced. Export backups regularly.</small></p>`;
+list()}
+function list(){
+const tags=i=>(i.tags||'').split(',').map(t=>t.trim()).filter(Boolean),all=[...new Set(items.flatMap(tags))].sort(),tag=all.includes($('#tag').value)?$('#tag').value:'';
+$('#tag').innerHTML='<option value="">All tags</option>'+all.map(t=>`<option ${t===tag?'selected':''}>${esc(t)}</option>`).join('');
+const q=$('#q').value.trim().toLowerCase(),s=$('#sort').value,ids=under(view);
+let l=items.filter(i=>(view==='arch')===!!i.archived&&(view==='home'||view==='all'||view==='arch'||view===i.type||(view==='fav'&&i.fav)||(view==='recent'&&i.usedAt)||ids.includes(i.cat)||i.cols?.includes(view))&&(!tag||tags(i).includes(tag))&&[i.title,i.desc,i.content,i.tags,i.notes,i.name,path(i.cat)].join(' ').toLowerCase().includes(q));
+l.sort((a,b)=>s==='az'?a.title.localeCompare(b.title):s==='old'?a.created-b.created:s==='used'||view==='recent'?(b.usedAt||0)-(a.usedAt||0):s==='most'?b.uses-a.uses:b.created-a.created);
+$('#h').textContent=names[view]||path(view)||cols.find(c=>c.id===view)?.name||'';
+const mb=(items.reduce((n,i)=>n+(i.blob?.size||0),0)/1048576).toFixed(2);
+$('#sum').textContent=`${items.filter(i=>i.type==='prompt').length} prompts, ${items.filter(i=>i.type==='file').length} files, ${cats.filter(c=>!c.parent).length} categories, ${cats.filter(c=>c.parent).length} subcategories, ${cols.length} collections, ${items.filter(i=>i.fav).length} favorites, ${mb} MB of files`;
+$('#list').className=layout;
+const card=i=>`<article style="--c:${esc(cats.find(c=>c.id===i.cat)?.color||'var(--edge)')}"><h3>${esc(i.title)}</h3><small>${esc(path(i.cat)||'Uncategorized')}${i.tags?', tags: '+esc(i.tags):''}</small><p class="m">${esc((i.desc||i.content||i.name||'').slice(0,120))}</p><div class="row"><button class="p" data-a="${i.type==='prompt'?'use':'open'}" data-id="${esc(i.id)}">${i.type==='prompt'?'Use':'Open'}</button><button data-a="edit" data-id="${esc(i.id)}">Edit</button><button data-a="fav" data-id="${esc(i.id)}" aria-pressed="${!!i.fav}" aria-label="Favorite">${i.fav?'★':'☆'}</button></div></article>`;
+$('#list').innerHTML=view==='home'&&!q&&!tag?home(card):l.map(card).join('')||'<p class="m">Nothing here yet. Create a prompt or upload a file.</p>'}
+function home(card){const a=items.filter(i=>!i.archived),by=k=>a.filter(i=>i[k]).sort((x,y)=>y[k]-x[k]);let t;try{t=+localStorage.pvBackup}catch{}
+return `<div class="tiles">${[['all','Resources',a.length],['prompt','Prompts',a.filter(i=>i.type==='prompt').length],['file','Files',a.filter(i=>i.type==='file').length],['fav','Favorites',a.filter(i=>i.fav).length]].map(([v,n,c])=>`<button class="tile" data-a="view" data-id="${v}"><b>${c}</b>${n}</button>`).join('')}</div><p class="w m">Last backup: ${t?new Date(t).toLocaleDateString():'never'} <button data-a="export">Export backup</button></p>`+[['Recently added',by('created')],['Recently used',by('usedAt')],['Most used',by('uses')],['Favorites',a.filter(i=>i.fav)]].map(([n,l])=>l.length?`<h3 class="w">${n}</h3>`+l.slice(0,3).map(card).join(''):'').join('')+(a.length?'':'<p class="w m">Create a prompt or upload a file to get started.</p>')}
+function colForm(c){modal(field('name','Collection name',c?.name||'','required')+(c?'<label><input type="checkbox" name="del"> Delete this collection (its resources are kept)</label>':''),async f=>{
+if(f.del){if(!await write('cols',c.id,1))return false;cols=cols.filter(x=>x!==c);view='home';return}
+const n={id:c?.id||uid(),name:f.name};if(!await write('cols',n))return false;cols=c?cols.map(x=>x.id===n.id?n:x):[...cols,n]})}
+function modal(html,ok,label='Save'){d.innerHTML=`<form method="dialog">${html}<div class="row">${ok?`<button class="p" value="ok">${label}</button>`:''}<button value="no" formnovalidate>Close</button></div></form>`;d.querySelector('form').onsubmit=async e=>{if(e.submitter?.value!=='ok')return;e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(await ok(f)!==false){d.close();render()}};if(!d.open)d.showModal()}
+const field=(n,l,v,x='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${x}></label>`;
+function edit(i){
+const n=i||{id:uid(),type:'prompt',title:'',content:'',cols:cols.some(c=>c.id===view)?[view]:[],cat:cats.some(c=>c.id===view)?view:'',created:Date.now(),uses:0,versions:[]};
+modal(field('title','Title',n.title,'required')+field('desc','Description',n.desc||'')+(n.type==='prompt'?`<label>Prompt (use {{NAME}} for variables)<textarea name="content" rows="8" required>${esc(n.content)}</textarea></label>`:'')+`<label>Category<select name="cat">${catOpts(n.cat)}</select></label>`+field('tags','Tags, comma separated',n.tags||'')+field('notes','Personal notes',n.notes||'')+cols.map(c=>`<label><input type="checkbox" name="col" value="${esc(c.id)}" ${n.cols?.includes(c.id)?'checked':''}> Collection: ${esc(c.name)}</label>`).join('')+(i?`<div class="row"><button type="button" data-a="dup" data-id="${esc(n.id)}">Duplicate</button><button type="button" data-a="arch" data-id="${esc(n.id)}">${n.archived?'Unarchive':'Archive'}</button><button type="button" data-a="hist" data-id="${esc(n.id)}">History (${n.versions.length})</button><button type="button" data-a="del" data-id="${esc(n.id)}">Delete</button></div><br>`:''),async f=>{
+const next={...n,...f,cols:[...d.querySelectorAll('[name=col]:checked')].map(x=>x.value),modified:Date.now()};delete next.col;
+if(i&&n.type==='prompt'&&f.content!==n.content)next.versions=[{at:Date.now(),content:n.content},...n.versions].slice(0,20);
+if(!await write('items',next))return false;
+items=[...items.filter(x=>x.id!==n.id),next]})}
+function use(i){
+const re=/\{\{\s*([\p{L}\p{N}_ -]+?)\s*\}\}/gu,vars=[...new Set([...i.content.matchAll(re)].map(m=>m[1]))];
+const fill=()=>{const f=new FormData(d.querySelector('form'));return i.content.replace(re,(m,k)=>f.get(k)||m)};
+modal(`<h3>${esc(i.title)}</h3>`+vars.map(v=>field(v,esc(v),'')).join('')+`<pre id="out">${esc(i.content)}</pre>`,async()=>{try{await navigator.clipboard.writeText(fill())}catch{const r=document.createRange();r.selectNodeContents($('#out'));getSelection().removeAllRanges();getSelection().addRange(r);say('Select Copy from your device menu.');return false}i.uses++;i.usedAt=Date.now();if(!i.must)await write('items',i);say('Copied')},'Copy prompt');
+d.querySelector('form').oninput=()=>$('#out').textContent=fill()}
+async function open(i){
+let p='<p class="m">No preview for this file type.</p>';
+if(/^image\//.test(i.blob.type)){const u=await new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.readAsDataURL(i.blob)});p=`<img src="${esc(u)}" alt="${esc(i.title)}">`}
+else if(/\.(txt|md|json|js|ts|py|sh|css|html|csv|ya?ml|toml|ini)$/i.test(i.name))p=`<pre>${esc((await i.blob.slice(0,20000).text()))}</pre>`;
+else if(/\.pdf$/i.test(i.name)&&window.pdfjsLib)p='<div class="row"><button type="button" id="pp">Previous page</button><button type="button" id="pn">Next page</button><small id="pc"></small></div><canvas id="cv"></canvas>';
+i.usedAt=Date.now();i.uses++;write('items',i);
+modal(`<h3>${esc(i.title)}</h3><small>${esc(i.name)}, ${(i.blob.size/1024).toFixed(1)} KB</small>${p}`,dl?async()=>{const code=/\.(js|jsx|ts|tsx|py|sh|css|ya?ml|toml|ini|sql|ps1|bat|java|c|cpp|h|go|rs|php|rb)$/i.test(i.name);try{await dl.save({filename:code?i.name+'.txt':i.name,data:i.blob})}catch(e){say(e.code==='rejected_extension'?'This file type cannot be downloaded here.':e.code==='host_unavailable'?'Open this page in a browser to save files.':'Download not completed.')}return false}:null,'Download');
+if($('#cv'))try{const doc=await pdfjsLib.getDocument({data:await i.blob.arrayBuffer(),isEvalSupported:false}).promise;let k=1,busy=false;const draw=async()=>{busy=true;const pg=await doc.getPage(k),v=pg.getViewport({scale:1.2}),c=$('#cv');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;$('#pc').textContent=k+' / '+doc.numPages;busy=false};$('#pp').onclick=()=>{if(k>1&&!busy){k--;draw()}};$('#pn').onclick=()=>{if(k<doc.numPages&&!busy){k++;draw()}};await draw()}catch{say('PDF preview failed.')}}
+function catForm(c){
+modal(field('name','Name',c?.name||'','required')+`<label>Color <input type="color" name="color" value="${esc(c?.color||'#8b7cff')}"></label><label>Inside<select name="parent">${catOpts(c?c.parent:(cats.some(x=>x.id===view)?view:''),c?under(c.id):[],'Top level')}</select></label>`+(c?`<button type="button" data-a="delcat" data-id="${esc(c.id)}">Delete category</button><br><br>`:''),async f=>{const n={id:c?.id||uid(),...f};if(!await write('cats',n))return false;cats=c?cats.map(x=>x.id===n.id?n:x):[...cats,n]})}
+function delCat(c){
+const ids=under(c.id),hit=items.filter(i=>ids.includes(i.cat));
+modal(`<h3>Delete “${esc(c.name)}”?</h3><p>This removes ${ids.length} categories. They hold ${hit.length} resources.</p><label>Move resources to<select name="to">${catOpts('',ids)}</select></label><label><input type="checkbox" name="wipe"> Permanently delete the resources instead</label>`,async f=>{
+for(const i of hit){if(f.wipe){await write('items',i.id,1);items=items.filter(x=>x!==i)}else{i.cat=f.to;await write('items',i)}}
+for(const id of ids)await write('cats',id,1);cats=cats.filter(x=>!ids.includes(x.id));view='all'},'Delete')}
+async function upload(files){navigator.storage?.persist?.().catch(()=>{});let n=0,skip=[];for(const f of files){if(f.size>MAX){skip.push(f.name);continue}const i={id:uid(),type:'file',title:f.name,name:f.name,blob:f,cols:cols.some(c=>c.id===view)?[view]:[],cat:cats.some(c=>c.id===view)?view:'',created:Date.now(),uses:0,versions:[]};if(await write('items',i)){items.push(i);n++}}say(n+' uploaded.'+(skip.length?' Skipped, over 10 MB: '+skip.join(', '):''));render()}
+async function exportAll(){
+if(!dl)return say('Downloads are not available in this view.');
+const out=await Promise.all(items.map(async i=>i.blob?{...i,blob:await new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.readAsDataURL(i.blob)})}:i));
+try{await dl.save({filename:'promptvault-backup.json',data:JSON.stringify({cats,cols,items:out})});try{localStorage.pvBackup=Date.now()}catch{}render()}catch(e){say(e.code==='host_unavailable'?'Open this page in a browser to save files.':'Export not completed.')}}
+const str=v=>typeof v==='string'?v:'';
+function importFile(){const x=document.createElement('input');x.type='file';x.accept='.json,.txt,.md';x.onchange=async()=>{const f=x.files[0];try{
+const text=await f.text();let data={cats:[],items:[{id:uid(),type:'prompt',title:f.name,content:text}]};
+if(/\.json$/i.test(f.name))data=JSON.parse(text);
+const nc=data.cats.filter(c=>c&&str(c.id)&&str(c.name)&&!cats.some(o=>o.id===c.id)).map(c=>({id:c.id,name:str(c.name),parent:str(c.parent),color:/^#[0-9a-f]{6}$/i.test(c.color)?c.color:'#8b7cff'}));
+const all=[...cats,...nc];nc.forEach(c=>{const seen=new Set([c.id]);let p=c.parent;while(p){if(seen.has(p)){c.parent='';break}seen.add(p);p=all.find(o=>o.id===p)?.parent}if(!all.some(o=>o.id===c.parent))c.parent=''});
+const nk=(Array.isArray(data.cols)?data.cols:[]).filter(c=>c&&str(c.id)&&str(c.name)&&!cols.some(o=>o.id===c.id)).map(c=>({id:c.id,name:c.name}));
+const good=data.items.filter(i=>i&&str(i.id)&&str(i.title)),ni=good.filter(i=>!items.some(o=>o.id===i.id));
+modal(`<h3>Import ${ni.length} resources and ${nc.length} categories?</h3><p>${good.length-ni.length} resources already exist and will be skipped.</p>`,async()=>{
+for(const c of nc){if(await write('cats',c))cats.push(c)}
+for(const c of nk){if(await write('cols',c))cols.push(c)}
+for(const r of ni){const i={id:r.id,type:r.type==='file'?'file':'prompt',title:str(r.title),name:str(r.name),desc:str(r.desc),content:str(r.content),cat:str(r.cat),cols:Array.isArray(r.cols)?r.cols.map(str):[],tags:str(r.tags),notes:str(r.notes),fav:!!r.fav,archived:!!r.archived,created:+r.created||Date.now(),usedAt:+r.usedAt||0,uses:+r.uses||0,versions:Array.isArray(r.versions)?r.versions.slice(0,20).map(v=>({at:+v.at,content:str(v.content)})):[]};
+if(i.type==='file'){const m=str(r.blob).match(/^data:([^,]*?);base64,(.*)$/);if(!m)continue;i.blob=new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]})}
+if(await write('items',i))items.push(i)}say('Import finished')},'Import')}catch{say('That file is not a valid backup.')}};x.click()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const {a,id}=b.dataset,i=items.find(x=>x.id===id),c=cats.find(x=>x.id===id);
+if(a==='view'){view=id;$('#app').classList.remove('open');render()}
+if(a==='menu')$('#app').classList.toggle('open');
+if(a==='fold'){closed.has(id)?closed.delete(id):closed.add(id);render()}
+if(a==='col')colForm(cols.find(x=>x.id===id));if(a==='new')edit();if(a==='edit')edit(i);if(a==='use')use(i);if(a==='open')open(i);if(a==='cat')catForm(c);if(a==='delcat')delCat(c);
+if(a==='up')$('#file').click();if(a==='export')exportAll();if(a==='import')importFile();
+if(a==='layout'){layout=layout?'':'l';try{localStorage.pvLayout=layout}catch{}list()}
+if(a==='theme'){const r=document.documentElement,dark=getComputedStyle(r).colorScheme==='dark';r.dataset.theme=dark?'light':'dark';try{localStorage.pvTheme=r.dataset.theme}catch{}}
+if(a==='fav'||a==='arch'){const k=a==='fav'?'fav':'archived';i[k]=!i[k];await write('items',i);d.close();render()}
+if(a==='dup'){const n={...i,id:uid(),title:i.title+' (copy)',created:Date.now(),uses:0,usedAt:0,versions:[]};if(await write('items',n))items.push(n);d.close();render()}
+if(a==='del')modal(`<h3>Delete “${esc(i.title)}”?</h3><p>This cannot be undone.</p>`,async()=>{if(!await write('items',i.id,1))return false;items=items.filter(x=>x!==i)},'Delete');
+if(a==='hist')modal('<h3>Previous versions</h3>'+(i.versions.map((v,k)=>`<small>${esc(new Date(v.at).toLocaleString())}</small><pre>${esc(v.content)}</pre><button type="button" data-a="restore" data-id="${esc(i.id)}" data-k="${k}">Restore this version</button>`).join('')||'<p>No earlier versions yet.</p>'));
+if(a==='restore'){const v=i.versions[b.dataset.k];i.versions=[{at:Date.now(),content:i.content},...i.versions].slice(0,20);i.content=v.content;await write('items',i);d.close();render();say('Version restored')}});
+$('#q').oninput=$('#sort').onchange=$('#tag').onchange=list;
+$('#file').onchange=e=>{upload([...e.target.files]);e.target.value=''};
+document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length)upload([...e.dataTransfer.files])};
+(async()=>{
+try{layout=localStorage.pvLayout||'';if(localStorage.pvTheme)document.documentElement.dataset.theme=localStorage.pvTheme}catch{}
+try{const o=indexedDB.open('promptvault',2);o.onupgradeneeded=()=>{for(const s of ['items','cats','cols'])if(!o.result.objectStoreNames.contains(s))o.result.createObjectStore(s,{keyPath:'id'})};o.onblocked=()=>say('Close other PromptVault tabs, then reload.');db=await req(o);db.onversionchange=()=>db.close();
+[items,cats,cols]=await Promise.all(['items','cats','cols'].map(s=>req(db.transaction(s).objectStore(s).getAll())));
+if(!cats.length&&!items.length){cats=[['Programming','#4f9dff'],['Artificial Intelligence','#8b7cff'],['Image Generation','#e668b3'],['Business','#2fbf8f'],['Writing','#e0a030']].map(([name,color])=>({id:uid(),name,color,parent:''}));for(const c of cats)await write('cats',c)}
+}catch{db=null;say('Storage is blocked. Changes will be lost when you close this page.')}
+let seeded;try{seeded=localStorage.pvStarterEn}catch{}
+if(!seeded){
+const K={C:['Programming','#4f9dff'],A:['Artificial Intelligence','#8b7cff'],I:['Image Generation','#e668b3'],V:['Video Generation','#e66a5c'],B:['Business','#2fbf8f'],W:['Writing','#e0a030'],P:['Productivity','#3fb8c9']};
+const list=`C|Find and fix a bug|You are an experienced {{LANGUAGE}} developer. Find the cause of this error, explain it briefly and give the corrected code. Change nothing unnecessary. Error message: {{ERROR}} Code: {{CODE}}
+C|Code review|Review this code for bugs, security holes, performance and readability. Sort findings by urgency and show a concrete improvement for each. Code: {{CODE}}
+C|Explain code clearly|Explain this code step by step to someone at {{LEVEL}} level. End with possible pitfalls. Code: {{CODE}}
+C|Plan an app|I want to build this app: {{IDEA}}. First ask me up to 5 questions. Then give the scope for version 1, a tech stack, a data model and a step-by-step build order.
+A|Improve a prompt|Improve this prompt: {{PROMPT}}. Ask about missing details on goal, audience and format. Then give a revised version and briefly explain the changes.
+A|Expert who asks first|You are an expert in {{FIELD}}. My goal: {{GOAL}}. Ask me one question at a time until you know enough, then give your recommendation with reasons.
+A|Critical second opinion|Assess my idea honestly, without flattery: {{IDEA}}. Name the biggest weaknesses, wrong assumptions, risks and how to test them cheaply.
+I|Photorealistic portrait|Photorealistic portrait of {{PERSON OR CHARACTER}}, {{MOOD}} expression, soft window light from the side, 85mm lens, shallow depth of field, natural skin texture, calm {{COLOR}} background.
+I|Product photo|Professional product photo of {{PRODUCT}} on {{SURFACE}}, studio lighting with soft shadows, clean reflections, generous space for text, tack sharp, advertising look.
+I|Logo concept|Minimalist logo for {{COMPANY_NAME}}, industry {{INDUSTRY}}. One simple memorable symbol, flat vector design, at most two colors ({{COLORS}}), white background, readable at small sizes.
+V|Cinematic video scene|Cinematic 8-second shot: {{SUBJECT}} in {{LOCATION}}. Slow push-in, {{TIME_OF_DAY}}, natural movement, realistic physics, shallow depth of field, fitting ambient sound. No cuts, no on-screen text.
+V|Short video script|Write a script for a {{LENGTH}}-second vertical video about {{TOPIC}} for {{AUDIENCE}}. Strong hook in the first 2 seconds, a table with time, visual, voiceover and caption, and a call to action at the end.
+B|Validate a business idea|Analyze this business idea: {{IDEA}}. Cover target customers, problem, competition, pricing, costs, risks and a 7-day test. Mark assumptions clearly.
+B|Social media plan|Create a 2-week content plan for {{BRAND}} on {{PLATFORM}}. Goal: {{GOAL}}. For each post: day, format, hook, text and visual idea.
+W|Professional email|Write a {{TONE}} email to {{RECIPIENT}}. Purpose: {{PURPOSE}}. Short and clear, with a subject line and one obvious next step.
+W|Proofread and polish|Fix spelling and grammar and make the text clearer without changing my style or meaning. Then list the most important changes. Text: {{TEXT}}
+W|Cover letter|Write a cover letter for the {{POSITION}} role at {{COMPANY}}. My experience: {{EXPERIENCE}}. One page at most, specific, no cliches, invent nothing.
+P|Explain it simply|Explain {{TOPIC}} as simply as possible with an everyday example. Then ask 3 questions to check my understanding.
+P|Weekly plan|Create a realistic weekly plan. Tasks: {{TASKS}}. Available time: {{TIME}}. Prioritize, include breaks and buffers and tell me what I can drop.
+P|Summarize|Summarize the text below: 5 key points, open questions and next steps. Add nothing that is not there. Text: {{TEXT}}`.split('\n');
+let all=true;
+for(const [n,row] of list.entries()){const [k,title,content]=row.split('|'),id='starter-'+n;const old=items.find(i=>i.id===id);let had;try{had=localStorage.pvStarter}catch{}if(old?.modified||(!old&&had))continue;
+let c=cats.find(c=>c.name===K[k][0]);if(!c){c={id:uid(),name:K[k][0],color:K[k][1],parent:''};cats.push(c);all=await write('cats',c)&&all}
+const i={...old,id,type:'prompt',title,content,cat:c.id,cols:old?.cols||[],tags:'Start',created:old?.created||Date.now()-n,uses:old?.uses||0,versions:[]};
+if(await write('items',i))items=[...items.filter(x=>x.id!==id),i];else all=false}
+if(all&&db)try{localStorage.pvStarter=localStorage.pvStarterEn='1'}catch{}}
+render();
+dl=await window.claude?.use('downloads')??{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click()}}})();
+</script>
+<script>
+(()=>{
+const codes=['en','de','es','fr','ru','zh','ar'],D={};
+`Dashboard|Übersicht|Panel|Tableau de bord|Обзор|概览|لوحة التحكم
+All resources|Alle Inhalte|Todos los recursos|Toutes les ressources|Все ресурсы|全部资源|كل الموارد
+Resources|Inhalte|Recursos|Ressources|Ресурсы|资源|الموارد
+Prompts|Prompts|Prompts|Prompts|Промпты|提示词|الأوامر
+Files|Dateien|Archivos|Fichiers|Файлы|文件|الملفات
+Favorites|Favoriten|Favoritos|Favoris|Избранное|收藏|المفضلة
+Recently used|Zuletzt verwendet|Usados recientemente|Utilisés récemment|Недавние|最近使用|المستخدمة مؤخرًا
+Recently added|Zuletzt hinzugefügt|Añadidos recientemente|Ajoutés récemment|Новые|最近添加|المضافة مؤخرًا
+Most used|Meistgenutzt|Más usados|Les plus utilisés|Частые|最常使用|الأكثر استخدامًا
+Archive|Archiv|Archivados|Archives|Архив|归档|الأرشيف
+Categories|Kategorien|Categorías|Catégories|Категории|分类|الفئات
+Collections|Sammlungen|Colecciones|Collections|Коллекции|合集|المجموعات
+Add|Neu|Añadir|Ajouter|Добавить|添加|إضافة
+Export backup|Sicherung exportieren|Exportar copia|Exporter la sauvegarde|Экспорт копии|导出备份|تصدير نسخة
+Import backup|Sicherung importieren|Importar copia|Importer une sauvegarde|Импорт копии|导入备份|استيراد نسخة
+Light or dark|Hell oder dunkel|Claro u oscuro|Clair ou sombre|Светлая/тёмная|浅色/深色|فاتح أو داكن
+Menu|Menü|Menú|Menu|Меню|菜单|القائمة
+New prompt|Neuer Prompt|Nuevo prompt|Nouveau prompt|Новый промпт|新建提示词|أمر جديد
+Upload files|Dateien hochladen|Subir archivos|Importer des fichiers|Загрузить файлы|上传文件|رفع ملفات
+Search titles, content, tags, files|Titel, Inhalte, Tags, Dateien suchen|Buscar|Rechercher|Поиск|搜索|بحث
+Grid or list|Raster oder Liste|Cuadrícula o lista|Grille ou liste|Сетка или список|网格/列表|شبكة أو قائمة
+Newest first|Neueste zuerst|Más nuevos|Plus récents|Сначала новые|最新优先|الأحدث أولًا
+Oldest first|Älteste zuerst|Más antiguos|Plus anciens|Сначала старые|最早优先|الأقدم أولًا
+Alphabetical|Alphabetisch|Alfabético|Alphabétique|По алфавиту|按字母|أبجديًا
+All tags|Alle Tags|Todas las etiquetas|Tous les tags|Все теги|全部标签|كل الوسوم
+Use|Verwenden|Usar|Utiliser|Применить|使用|استخدام
+Open|Öffnen|Abrir|Ouvrir|Открыть|打开|فتح
+Edit|Bearbeiten|Editar|Modifier|Изменить|编辑|تعديل
+Save|Speichern|Guardar|Enregistrer|Сохранить|保存|حفظ
+Close|Schließen|Cerrar|Fermer|Закрыть|关闭|إغلاق
+Delete|Löschen|Eliminar|Supprimer|Удалить|删除|حذف
+Download|Herunterladen|Descargar|Télécharger|Скачать|下载|تنزيل
+Copy prompt|Prompt kopieren|Copiar prompt|Copier le prompt|Копировать|复制提示词|نسخ الأمر
+Duplicate|Duplizieren|Duplicar|Dupliquer|Дублировать|创建副本|تكرار
+Unarchive|Wiederherstellen|Desarchivar|Désarchiver|Из архива|取消归档|إلغاء الأرشفة
+History|Verlauf|Historial|Historique|История|历史|السجل
+Title|Titel|Título|Titre|Название|标题|العنوان
+Description|Beschreibung|Descripción|Description|Описание|描述|الوصف
+Category|Kategorie|Categoría|Catégorie|Категория|分类|الفئة
+Tags, comma separated|Tags, durch Komma getrennt|Etiquetas, con comas|Tags, séparés par des virgules|Теги через запятую|标签(逗号分隔)|الوسوم مفصولة بفواصل
+Personal notes|Notizen|Notas|Notes|Заметки|备注|ملاحظات
+Prompt (use {{NAME}} for variables)|Prompt ({{NAME}} für Variablen)|Prompt ({{NAME}} para variables)|Prompt ({{NAME}} pour les variables)|Промпт ({{NAME}} для переменных)|提示词({{NAME}} 表示变量)|الأمر ({{NAME}} للمتغيرات)
+Name|Name|Nombre|Nom|Имя|名称|الاسم
+Color|Farbe|Color|Couleur|Цвет|颜色|اللون
+Inside|Übergeordnet|Dentro de|Dans|Внутри|上级|داخل
+Top level|Oberste Ebene|Nivel superior|Niveau principal|Верхний уровень|顶层|المستوى الأعلى
+Uncategorized|Ohne Kategorie|Sin categoría|Sans catégorie|Без категории|未分类|غير مصنف
+Delete category|Kategorie löschen|Eliminar categoría|Supprimer la catégorie|Удалить категорию|删除分类|حذف الفئة
+Nothing here yet. Create a prompt or upload a file.|Noch nichts da. Erstelle einen Prompt oder lade eine Datei hoch.|Aún no hay nada.|Rien pour l’instant.|Пока пусто.|暂无内容。|لا يوجد شيء بعد.
+Create a prompt or upload a file to get started.|Erstelle einen Prompt oder lade eine Datei hoch.|Crea un prompt o sube un archivo.|Créez un prompt ou importez un fichier.|Создайте промпт или загрузите файл.|新建提示词或上传文件即可开始。|أنشئ أمرًا أو ارفع ملفًا للبدء.
+Private: saved only in this browser, not encrypted and not synced. Export backups regularly.|Privat: nur in diesem Browser gespeichert, nicht verschlüsselt, nicht synchronisiert. Sichere regelmäßig.|Solo en este navegador, sin cifrar. Haz copias.|Uniquement dans ce navigateur, non chiffré. Sauvegardez.|Только в этом браузере, без шифрования. Делайте копии.|仅保存在此浏览器,未加密。请定期备份。|محفوظ في هذا المتصفح فقط دون تشفير. انسخ احتياطيًا.
+Last backup:|Letzte Sicherung:|Última copia:|Dernière sauvegarde :|Последняя копия:|上次备份:|آخر نسخة:
+never|nie|nunca|jamais|никогда|从未|أبدًا
+MB of files|MB Dateien|MB de archivos|Mo de fichiers|МБ файлов|MB 文件|ميغابايت
+subcategories|Unterkategorien|subcategorías|sous-catégories|подкатегорий|子分类|فئات فرعية
+categories|Kategorien|categorías|catégories|категорий|分类|فئات
+collections|Sammlungen|colecciones|collections|коллекций|合集|مجموعات
+favorites|Favoriten|favoritos|favoris|в избранном|收藏|مفضلة
+prompts|Prompts|prompts|prompts|промптов|提示词|أوامر
+files|Dateien|archivos|fichiers|файлов|文件|ملفات
+Copied|Kopiert|Copiado|Copié|Скопировано|已复制|تم النسخ`.split('\n').forEach(r=>{const a=r.split('|');D[a[0]]=a});
+let L='de';try{L=localStorage.pvLang||'de'}catch{}
+const sel=document.createElement('select');sel.setAttribute('aria-label','Language / Sprache');
+sel.innerHTML=['English','Deutsch','Español','Français','Русский','中文','العربية'].map((n,i)=>`<option value="${codes[i]}">${n}</option>`).join('');sel.value=L;
+document.querySelector('main .row').append(sel);
+const word=k=>D[k]?.[codes.indexOf(L)]||k;
+function one(n){const p=n.parentElement;if(!p||p===document.body||sel.contains(p)||p.closest('script,style,pre,textarea,.tree .n,article h3,article p,article small,dialog h3:not(:only-child)'))return;
+if(p.tagName==='OPTION'&&p.parentElement.id!=='sort'&&p.getAttribute('value')!=='')return;
+if(p.id==='h'&&!names[view])return;
+n.en??=n.nodeValue;const s=n.en.trim();if(!s)return;let out=word(s);
+if(out===s){const h=s.match(/^(.*) (\(\d+\))$/);if(h)out=word(h[1])+' '+h[2];else if(p.closest('#sum,p.w,#toast'))for(const k in D)out=out.replace(k,word(k))}
+const v=n.en.replace(s,()=>out);if(n.nodeValue!==v)n.nodeValue=v}
+function walk(x){if(x.nodeType===3)return one(x);const w=document.createTreeWalker(x,4);let n;while(n=w.nextNode())one(n)}
+function apply(){const r=document.documentElement;r.lang=L;r.dir=L==='ar'?'rtl':'ltr';document.querySelector('#q').placeholder=word('Search titles, content, tags, files');walk(document.body)}
+sel.onchange=()=>{L=sel.value;try{localStorage.pvLang=L}catch{}apply()};
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(walk))).observe(document.body,{childList:true,subtree:true});
+apply()})();
+</script>
+<script>
+(()=>{
+let must=[],editor=false,col=null,state='Loading…';
+names.must='Must have';
+const base=list;let chip='All';const E={'💼':'Business','💻':'Code','✍':'Writing','📈':'Marketing','🎓':'Learning','🧠':'Productivity','🎨':'Image','🎬':'Video','❤':'Life'},meta=t=>{const m=t.match(/^(\p{Extended_Pictographic})\uFE0F?\s*/u);return m?[E[m[1]]||'Essentials',t.slice(m[0].length)]:['Essentials',t]};
+list=function(){base();if(view!=='must')return;const q=$('#q').value.trim().toLowerCase(),l=must.filter(m=>(m.title+' '+m.content).toLowerCase().includes(q)&&(chip==='All'||meta(m.title)[0]===chip));
+$('#h').textContent='Must have';$('#sum').textContent=must.length+' protected prompts';
+$('#list').innerHTML='<div class="w chips">'+['All','Essentials',...Object.values(E)].map(c=>`<button class="${c===chip?'on':''}" data-a="chip" data-id="${c}">${c}</button>`).join('')+'</div>'+(editor?'<p class="w"><button data-a="medit">+ Must have</button></p>':'')+(l.map(m=>`<article><h3>${esc(meta(m.title)[1])}</h3><small>${meta(m.title)[0]}</small><p class="m">${esc(m.content.slice(0,140))}</p><div class="row"><button class="p" data-a="muse" data-id="${esc(m.id)}">Use</button>${editor?`<button data-a="medit" data-id="${esc(m.id)}">Edit</button>`:''}</div></article>`).join('')||`<p class="w m">${state}</p>`)};
+$('#q').oninput=$('#sort').onchange=$('#tag').onchange=()=>list();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='chip'){chip=b.dataset.id;list()}
+const m=must.find(x=>x.id===b.dataset.id);
+if(b.dataset.a==='muse'&&m)use({...m,title:meta(m.title)[1],must:true,uses:0});
+if(b.dataset.a==='medit'&&editor&&col)modal(field('title','Title',m?.title||'','required')+`<label>Prompt<textarea name="content" rows="8" required>${esc(m?.content||'')}</textarea></label>`+(m?'<label><input type="checkbox" name="del"> Delete</label>':''),async f=>{try{const r=col.doc(m?.id||uid());if(f.del)await r.delete();else await r.set({title:f.title,content:f.content})}catch{say('Not saved.');return false}})});
+render();
+(async()=>{const db=await window.claude?.use('db'),user=await window.claude?.use('user');
+if(!db){must=[{"content": "I want help with {{TASK}}. Before answering, ask me what you need to know about goal, audience, context and format. Then write the best possible prompt for this task and run it.", "title": "The perfect prompt builder", "id": "m01"}, {"content": "Look at my last request. What should I have asked to get a much better answer? Rewrite my question and answer the improved version.", "title": "What should I have asked?", "id": "m02"}, {"content": "Here is my plan: {{PLAN}}. Act as a critical but fair advisor. List blind spots, weak assumptions and risks, then suggest how to fix the most serious ones.", "title": "Find the gaps in my thinking", "id": "m03"}, {"content": "Help me decide between {{OPTIONS}}. My priorities: {{PRIORITIES}}. Compare them in a table, name the trade-offs and say what would change your recommendation.", "title": "Decision helper", "id": "m04"}, {"content": "Turn the following text into plain language: a 3-sentence summary, the key points, and any jargon explained. Text: {{TEXT}}", "title": "Make it simple", "id": "m05"}, {"content": "Give me three clearly different, improved versions of this: {{TEXT}}. Label each with its strength and say which you would pick for {{AUDIENCE}}.", "title": "Three better versions", "id": "m06"}, {"content": "Check these claims one by one: {{TEXT}}. Mark each as supported, doubtful or unverifiable, explain why, and tell me which primary sources to check. Never invent sources.", "title": "Fact check", "id": "m07"}, {"content": "Create a step-by-step checklist for {{GOAL}}. Order by dependency, flag easy-to-miss steps and state how I know each step is done.", "title": "Checklist maker", "id": "m08"}, {"content": "Write tests for this {{LANGUAGE}} code covering the normal path, edge cases, errors and boundaries. Use descriptive test names. Code: {{CODE}}", "title": "Write tests for my code", "id": "m09"}, {"content": "Refactor this code for readability and maintainability without changing behavior. Explain each change briefly and name anything I should test. Code: {{CODE}}", "title": "Safe refactoring", "id": "m10"}, {"content": "Subject: {{SUBJECT}}. Setting: {{SETTING}}. Style: {{STYLE}}. Lighting: {{LIGHTING}}. Camera angle and lens: {{CAMERA}}. High detail, coherent composition, no text or watermark.", "title": "Image prompt formula", "id": "m11"}, {"content": "Teach me {{TOPIC}}. First find out what I already know, then explain in small steps, give me one exercise at a time and correct my answers.", "title": "Personal tutor", "id": "m12"}, {"content": "Turn these notes into decisions, action items with owners and dates, and open questions: {{NOTES}}", "title": "💼 Meeting summary", "id": "n01"}, {"content": "Create a timed agenda for a {{MINUTES}}-minute meeting about {{TOPIC}} with a goal for each item.", "title": "💼 Meeting agenda", "id": "n02"}, {"content": "Do a SWOT analysis of {{BUSINESS}}, then give the 3 most important actions.", "title": "💼 SWOT analysis", "id": "n03"}, {"content": "Write a one-page business plan for {{IDEA}}. Mark every assumption.", "title": "💼 Business plan on one page", "id": "n04"}, {"content": "Prepare me to negotiate {{SITUATION}}: goals, walk-away point, likely objections and replies.", "title": "💼 Negotiation prep", "id": "n05"}, {"content": "Write a calm, helpful reply to this customer message with a clear next step: {{MESSAGE}}", "title": "💼 Customer reply", "id": "n06"}, {"content": "Interview me for {{ROLE}}. Ask one question at a time and give feedback after each answer.", "title": "💼 Interview practice", "id": "n07"}, {"content": "Improve these CV bullet points for {{ROLE}} without inventing facts: {{BULLETS}}", "title": "💼 CV upgrade", "id": "n08"}, {"content": "Write a regex that matches {{PATTERN}}. Explain it and give passing and failing examples.", "title": "💻 Regex builder", "id": "n09"}, {"content": "Given this schema {{SCHEMA}}, write a SQL query for {{QUESTION}} and explain it.", "title": "💻 SQL query", "id": "n10"}, {"content": "Write a README with setup, usage and examples for this project: {{DETAILS}}", "title": "💻 README writer", "id": "n11"}, {"content": "Design a REST API for {{APP}}: endpoints, payloads, errors and authentication.", "title": "💻 API design", "id": "n12"}, {"content": "Review my own code for security weaknesses and show how to fix each: {{CODE}}", "title": "💻 Security check", "id": "n13"}, {"content": "Find the performance bottlenecks in this code and propose measurable fixes: {{CODE}}", "title": "💻 Speed up code", "id": "n14"}, {"content": "Write a clear commit message and pull request description for this diff: {{DIFF}}", "title": "💻 Commit message", "id": "n15"}, {"content": "Convert this code to idiomatic {{LANGUAGE}} and note behavior differences: {{CODE}}", "title": "💻 Translate code", "id": "n16"}, {"content": "Outline a blog post on {{TOPIC}} for {{AUDIENCE}} with headline options and key points.", "title": "✍️ Blog outline", "id": "n17"}, {"content": "Give 10 honest, non-clickbait headlines for: {{CONTENT}}", "title": "✍️ Headline ideas", "id": "n18"}, {"content": "Cut this text to half its length without losing key information: {{TEXT}}", "title": "✍️ Shorten text", "id": "n19"}, {"content": "Rewrite this in a {{TONE}} tone, keeping the meaning: {{TEXT}}", "title": "✍️ Change the tone", "id": "n20"}, {"content": "Write an original opening scene in the {{GENRE}} genre about {{IDEA}}.", "title": "✍️ Story starter", "id": "n21"}, {"content": "Write a {{MINUTES}}-minute speech for {{OCCASION}}. Ask me for personal details first.", "title": "✍️ Speech", "id": "n22"}, {"content": "Translate into {{LANGUAGE}} so it sounds native, and note ambiguous phrases: {{TEXT}}", "title": "✍️ Natural translation", "id": "n23"}, {"content": "Describe the ideal customer for {{PRODUCT}}: needs, objections, channels. Label assumptions.", "title": "📈 Target persona", "id": "n24"}, {"content": "Write 5 truthful ad variations for {{PRODUCT}} aimed at {{AUDIENCE}}.", "title": "📈 Ad copy", "id": "n25"}, {"content": "Suggest keyword clusters and search intent for {{TOPIC}}. Say what I should verify with a keyword tool.", "title": "📈 SEO keywords", "id": "n26"}, {"content": "Write landing page copy for {{OFFER}}: hero, benefits, FAQ and call to action.", "title": "📈 Landing page", "id": "n27"}, {"content": "Create a 3-email welcome sequence for {{BRAND}} with subject lines.", "title": "📈 Welcome emails", "id": "n28"}, {"content": "Suggest 20 brand names for {{BUSINESS}} and remind me how to check availability.", "title": "📈 Brand names", "id": "n29"}, {"content": "Build a study plan for {{SUBJECT}} until {{DATE}} with spaced repetition.", "title": "🎓 Study plan", "id": "n30"}, {"content": "Quiz me on {{TOPIC}}, one question at a time, getting harder as I improve.", "title": "🎓 Quiz me", "id": "n31"}, {"content": "Make question and answer flashcards from this material: {{TEXT}}", "title": "🎓 Flashcards", "id": "n32"}, {"content": "Chat with me in {{LANGUAGE}} at {{LEVEL}} level and gently correct mistakes.", "title": "🎓 Language partner", "id": "n33"}, {"content": "Give the strongest arguments for and against {{QUESTION}} and what evidence would settle it.", "title": "🎓 Both sides", "id": "n34"}, {"content": "Sort these tasks by urgency and importance and name the first one: {{TASKS}}", "title": "🧠 Prioritize my tasks", "id": "n35"}, {"content": "Break {{GOAL}} into milestones and a first step I can do in 10 minutes.", "title": "🧠 Break down a goal", "id": "n36"}, {"content": "Give 20 ideas for {{CHALLENGE}}, from safe to wild, then pick the best 3.", "title": "🧠 Brainstorm", "id": "n37"}, {"content": "Help me find the root cause of {{PROBLEM}} by asking why, one step at a time.", "title": "🧠 Root cause", "id": "n38"}, {"content": "Write a {{APP}} formula that does {{TASK}} and explain it.", "title": "🧠 Spreadsheet formula", "id": "n39"}, {"content": "Die-cut sticker of {{SUBJECT}}, bold outlines, vivid colors, white border, plain background.", "title": "🎨 Sticker design", "id": "n40"}, {"content": "Futuristic city at {{TIME_OF_DAY}}, neon light, flying transport, wet reflections, wide cinematic shot.", "title": "🎨 Futuristic city", "id": "n41"}, {"content": "Cozy isometric 3D room for {{THEME}}, soft lighting, miniature look, pastel colors.", "title": "🎨 Isometric room", "id": "n42"}, {"content": "Video thumbnail about {{TOPIC}}: one clear focal point, high contrast, space for three words.", "title": "🎨 Thumbnail", "id": "n43"}, {"content": "6-second product video of {{PRODUCT}}: slow orbit, studio light, dark background, clean reflections.", "title": "🎬 Product video", "id": "n44"}, {"content": "Create a 6-shot storyboard for {{IDEA}} with framing, action, camera movement and sound.", "title": "🎬 Storyboard", "id": "n45"}, {"content": "Suggest 5 dinners using {{INGREDIENTS}} for {{PEOPLE}} people. Ask about allergies first.", "title": "❤️ Meal ideas", "id": "n46"}, {"content": "Plan {{DAYS}} days in {{DESTINATION}} for {{BUDGET}}. Tell me what to verify before booking.", "title": "❤️ Trip planner", "id": "n47"}, {"content": "Suggest gifts for {{PERSON}} who likes {{INTERESTS}}, budget {{BUDGET}}.", "title": "❤️ Gift ideas", "id": "n48"}, {"content": "Help me prepare for a difficult talk about {{TOPIC}} with {{PERSON}}: opening words and calm responses.", "title": "❤️ Difficult conversation", "id": "n49"}, {"content": "Explain this letter or contract in plain words and list deadlines and questions to ask a professional: {{TEXT}}", "title": "❤️ Understand a letter", "id": "n50"}];return render()}
+editor=!!await user?.canEdit();col=db.collection('musthave');
+col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||''),content:String(d.data().content||'')}));state='No prompts yet.';render()},()=>{state='Could not load these prompts.';render()})})()})();
+</script>
+
+<!-- PromptVault shared library: Supabase-backed public read / admin-only write -->
+<style>
+#pv-shared{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);overflow:auto;padding:20px}
+#pv-shared .pv-wrap{max-width:900px;margin:0 auto}
+#pv-shared input,#pv-shared textarea{width:100%;margin:5px 0 12px}
+#pv-shared article{display:block;margin:10px 0}
+#pv-shared article:before{display:none}
+#pv-shared .pv-actions{display:flex;gap:8px;flex-wrap:wrap}
+#pv-shared .pv-status{color:var(--mute);margin:10px 0}
+</style>
+<section id="pv-shared" aria-label="Community prompts">
+ <div class="pv-wrap">
+  <div class="row"><h1 style="margin:12px 0;flex:1">Community prompts</h1><button id="pv-close">Back to my vault</button></div>
+  <p class="m">Published prompts are visible to everyone. Only the PromptVault administrator can create, edit or delete shared prompts.</p>
+  <div id="pv-auth" class="row"></div>
+  <div id="pv-editor" hidden>
+   <h3 id="pv-form-title">Publish a prompt</h3>
+   <label>Title<input id="pv-title" maxlength="200" required></label>
+   <label>Description<input id="pv-desc" maxlength="500"></label>
+   <label>Prompt<textarea id="pv-content" rows="8" maxlength="50000" required></textarea></label>
+   <label>Tags<input id="pv-tags" placeholder="AI, writing, coding"></label>
+   <label><input id="pv-published" type="checkbox" checked style="width:auto"> Published (visible to visitors)</label>
+   <div class="pv-actions"><button class="p" id="pv-save">Save prompt</button><button id="pv-cancel">Cancel</button></div>
+  </div>
+  <div class="pv-actions" id="pv-admin-actions"></div>
+  <p class="pv-status" id="pv-status" role="status">Connecting…</p>
+  <div id="pv-items"></div>
+ </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=> {
+ const URL='https://jppameridmjxuincxuke.supabase.co';
+ const KEY='sb_publishable_v6TSPutLs6VU-j8UCgAOpg_eyHwv8kY';
+ const ADMIN='lestadgrabowski120@gmail.com';
+ const $id=id=>document.getElementById(id);
+ const root=$id('pv-shared');
+ if(!root || !window.supabase) return;
+ const client=window.supabase.createClient(URL,KEY);
+ async function api(path, options={}) {
+  const {data:{session}}=await client.auth.getSession();
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(session?.access_token) headers.Authorization='Bearer '+session.access_token;
+  const response=await fetch('/api/community-prompts'+path,{...options,headers});
+  const body=await response.text();
+  if(!response.ok) throw new Error(body||('HTTP '+response.status));
+  return body?JSON.parse(body):null;
+ }
+ let current=null, editing=null, rows=[];
+ const status=t=>$id('pv-status').textContent=t;
+ const admin=()=>!!current && (current.email||'').toLowerCase()===ADMIN;
+ const safe=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+ const close=()=>root.style.display='none';
+ function open(){root.style.display='block';load();}
+ function clearForm(){editing=null;$id('pv-form-title').textContent='Publish a prompt';['pv-title','pv-desc','pv-content','pv-tags'].forEach(x=>$id(x).value='');$id('pv-published').checked=true;$id('pv-editor').hidden=true;}
+ function form(row){editing=row?.id||null;$id('pv-form-title').textContent=row?'Edit prompt':'Publish a prompt';$id('pv-title').value=row?.title||'';$id('pv-desc').value=row?.description||'';$id('pv-content').value=row?.content||'';$id('pv-tags').value=row?.tags||'';$id('pv-published').checked=row?.published??true;$id('pv-editor').hidden=false;}
+ async function authUI(){
+  const {data:{session}}=await client.auth.getSession();current=session?.user||null;
+  $id('pv-auth').innerHTML=admin()
+   ? '<span>Signed in as administrator</span><button id="pv-logout">Sign out</button>'
+   : '<input id="pv-email" type="email" placeholder="Administrator email" aria-label="Administrator email" style="max-width:280px"><button id="pv-login">Send sign-in link</button>';
+  $id('pv-admin-actions').innerHTML=admin()?'<button class="p" id="pv-new">+ New shared prompt</button>':'';
+  $id('pv-login')?.addEventListener('click',async()=>{const email=$id('pv-email').value.trim().toLowerCase();if(email!==ADMIN){status('This email is not the configured administrator.');return;}const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});status(error?'Sign-in failed: '+error.message:'A sign-in link was sent. Check your email.');});
+  $id('pv-logout')?.addEventListener('click',async()=>{await client.auth.signOut();await authUI();await load();});
+  $id('pv-new')?.addEventListener('click',()=>form(null));
+ }
+ async function load(){
+  status('Loading published prompts…');
+  await authUI();
+  let data;
+  try { data=await api('/'); }
+  catch(error){status('Could not load prompts: '+error.message+' — Check the ASP.NET API and Supabase schema.');return;}
+  rows=data||[];status(rows.length+' shared prompt(s).');
+  $id('pv-items').innerHTML=rows.map(row=>'<article><h3>'+safe(row.title)+'</h3><p class="m">'+safe(row.description)+'</p><pre>'+safe(row.content)+'</pre><small>'+safe(row.tags)+'</small><div class="pv-actions"><button data-pv-copy="'+safe(row.id)+'">Copy</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No published prompts yet.</p>';
+ }
+ $id('pv-close').addEventListener('click',close);
+ $id('pv-cancel').addEventListener('click',clearForm);
+ $id('pv-save').addEventListener('click',async()=>{
+  if(!admin()){status('Administrator sign-in required.');return;}
+  const title=$id('pv-title').value.trim(),content=$id('pv-content').value.trim();
+  if(!title||!content){status('Title and prompt are required.');return;}
+  const payload={title,description:$id('pv-desc').value.trim(),content,tags:$id('pv-tags').value.trim(),published:$id('pv-published').checked,updated_at:new Date().toISOString()};
+  try {
+   await api(editing?'/'+encodeURIComponent(editing):'/',{method:editing?'PUT':'POST',body:JSON.stringify(payload)});
+  } catch(error){status('Save failed: '+error.message);return;}
+  clearForm();await load();
+ });
+ $id('pv-items').addEventListener('click',async e=>{
+  const copy=e.target.closest('[data-pv-copy]');if(copy){const row=rows.find(x=>x.id===copy.dataset.pvCopy);if(row){try{await navigator.clipboard.writeText(row.content);status('Prompt copied.');}catch{status('Copy unavailable in this browser.');}}return;}
+  const edit=e.target.closest('[data-pv-edit]');if(edit&&admin()){form(rows.find(x=>x.id===edit.dataset.pvEdit));return;}
+  const del=e.target.closest('[data-pv-delete]');if(del&&admin()&&confirm('Delete this shared prompt?')){try{await api('/'+encodeURIComponent(del.dataset.pvDelete),{method:'DELETE'});await load();}catch(error){status('Delete failed: '+error.message);}}
+ });
+ client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
+})();
+</script>
+\n</body>
+</html>
