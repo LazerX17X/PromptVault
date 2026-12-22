@@ -524,6 +524,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   document.getElementById('pv-auth-intro').textContent=mode==='signup'?'Create your PromptVault account with your email and a password.':'Sign in with your email and password.';
   submit.textContent=mode==='signup'?'Create account':'Sign in';
   document.getElementById('pv-auth-toggle').textContent=mode==='signup'?'I already have an account':'Create a new account';
+  document.getElementById('pv-auth-toggle').hidden=false;
   document.getElementById('pv-auth-forgot').hidden=mode==='signup';
   document.getElementById('pv-auth-password').autocomplete=mode==='signup'?'new-password':'current-password';
   status.textContent='';
