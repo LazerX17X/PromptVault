@@ -1,0 +1,15 @@
+- name: ChatGPT & Codex Plugin Autopilot
+  # You may pin to the exact commit or the version.
+  # uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@648cd6770c2ecaac448f2f38b0f2240b2863ad44
+  uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v0.7.0
+  with:
+    # Path to repository or plugin directory
+    path: # optional, default is .
+    # Operation to perform: auto | analyze | validate | package | build-directory-pack
+    action: # optional, default is auto
+    # Output directory for packaged release artifacts
+    output-dir: # optional, default is dist
+    # Fail the step if validation errors are encountered
+    fail-on-error: # optional, default is true
+    # Generate markdown summary in GitHub Step Summary
+    summary: # optional, default is true
