@@ -18,9 +18,10 @@ alter table public.prompts enable row level security;
 
 drop policy if exists "Public can read published prompts" on public.prompts;
 drop policy if exists "Signed-in users can read published prompts" on public.prompts;
-create policy "Signed-in users can read published prompts"
+drop policy if exists "Anyone can read published prompts" on public.prompts;
+create policy "Anyone can read published prompts"
 on public.prompts for select
-to authenticated
+to anon, authenticated
 using (
   published = true
   or (auth.jwt() ->> 'email') = 'lestadgrabowski120@gmail.com'
@@ -45,7 +46,7 @@ on public.prompts for delete
 to authenticated
 using ((auth.jwt() ->> 'email') = 'lestadgrabowski120@gmail.com');
 
-grant select on public.prompts to authenticated;
+grant select on public.prompts to anon, authenticated;
 grant insert, update, delete on public.prompts to authenticated;
 
 create index if not exists prompts_published_updated_at_idx
