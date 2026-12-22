@@ -103,7 +103,7 @@ $('#h').textContent=names[view]||path(view)||cols.find(c=>c.id===view)?.name||''
 const mb=(items.reduce((n,i)=>n+(i.blob?.size||0),0)/1048576).toFixed(2),promptCount=combined.filter(i=>i.type==='prompt'&&!i.archived).length;
 $('#sum').textContent=`${promptCount} prompts (${items.filter(i=>i.type==='prompt').length} local, ${(window.pvCommunityPrompts||[]).length} community), ${items.filter(i=>i.type==='file').length} files, ${cats.filter(c=>!c.parent).length} categories, ${cats.filter(c=>c.parent).length} subcategories, ${cols.length} collections, ${items.filter(i=>i.fav).length} favorites, ${mb} MB of files`;
 $('#list').className=layout;
-const card=i=>`<article style="--c:${esc(cats.find(c=>c.id===i.cat)?.color||'var(--edge)')}"><h3>${esc(i.title)}</h3><small>${i.community?'Community prompt':esc(path(i.cat)||'Uncategorized')}${i.tags?', tags: '+esc(i.tags):''}</small><p class="m">${esc((i.desc||i.content||i.name||'').slice(0,120))}</p><div class="row"><button class="p" data-a="${i.community?'use-community':i.type==='prompt'?'use':'open'}" data-id="${esc(i.id)}">${i.type==='prompt'?'Use':'Open'}</button>${i.community?'':'<button data-a="edit" data-id="'+esc(i.id)+'">Edit</button><button data-a="fav" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.fav+'" aria-label="Favorite">'+(i.fav?'★':'☆')+'</button>'}</div></article>`;
+const card=i=>`<article style="--c:${esc(cats.find(c=>c.id===i.cat)?.color||'var(--edge)')}"><h3>${esc(i.title)}</h3><small>${i.community?'Community prompt':esc(path(i.cat)||'Uncategorized')}${i.tags?', tags: '+esc(i.tags):''}</small><p class="m">${esc((i.desc||i.content||i.name||'').slice(0,120))}</p><div class="row"><button class="p" data-a="${i.community?'use-community':i.type==='prompt'?'use':'open'}" data-id="${esc(i.id)}">${i.type==='prompt'?'Use':'Open'}</button>${i.community?(window.pvIsAdmin?'<button data-a="delete-community" data-id="'+esc(i.id)+'">Delete</button>':''):'<button data-a="edit" data-id="'+esc(i.id)+'">Edit</button><button data-a="fav" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.fav+'" aria-label="Favorite">'+(i.fav?'★':'☆')+'</button>'}</div></article>`;
 $('#list').innerHTML=view==='home'&&!q&&!tag?home(card):l.map(card).join('')||'<p class="m">Nothing here yet. Create a prompt or upload a file.</p>'}
 function home(card){const a=[...items,...(window.pvCommunityPrompts||[])].filter(i=>!i.archived),by=k=>a.filter(i=>i[k]).sort((x,y)=>(y[k]||0)-(x[k]||0));let t;try{t=+localStorage.pvBackup}catch{}
 return `<div class="tiles">${[['all','Resources',a.length],['prompt','Prompts',a.filter(i=>i.type==='prompt').length],['file','Files',a.filter(i=>i.type==='file').length],['fav','Favorites',a.filter(i=>i.fav).length]].map(([v,n,c])=>`<button class="tile" data-a="view" data-id="${v}"><b>${c}</b>${n}</button>`).join('')}</div><p class="w m">Last backup: ${t?new Date(t).toLocaleDateString():'never'} <button data-a="export">Export backup</button></p>`+'<h3 class="w">All prompts</h3>'+a.filter(i=>i.type==='prompt').sort((x,y)=>(y.created||0)-(x.created||0)).map(card).join('')+[['Recently added',by('created')],['Recently used',by('usedAt')],['Most used',by('uses')],['Favorites',a.filter(i=>i.fav)]].map(([n,l])=>l.length?`<h3 class="w">${n}</h3>`+l.slice(0,3).map(card).join(''):'').join('')+(a.length?'':'<p class="w m">Create a prompt or upload a file to get started.</p>')}
@@ -161,6 +161,7 @@ if(await write('items',i))items.push(i)}say('Import finished')},'Import')}catch{
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const {a,id}=b.dataset,i=items.find(x=>x.id===id),c=cats.find(x=>x.id===id);
 if(a==='view'){view=id;$('#app').classList.remove('open');render()}
 if(a==='use-community'){const p=(window.pvCommunityPrompts||[]).find(x=>x.id===id);if(p)use(p)}
+if(a==='delete-community'){if(window.pvDeleteCommunity)await window.pvDeleteCommunity(id.replace(/^community-/,''));}
 if(a==='menu')$('#app').classList.toggle('open');
 if(a==='fold'){closed.has(id)?closed.delete(id):closed.add(id);render()}
 if(a==='col')colForm(cols.find(x=>x.id===id));if(a==='new')edit();if(a==='edit')edit(i);if(a==='use')use(i);if(a==='open')open(i);if(a==='cat')catForm(c);if(a==='delcat')delCat(c);
@@ -362,13 +363,14 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  let current=null, editing=null, rows=[];
  const status=t=>$id('pv-status').textContent=t;
  const admin=()=>!!current && (current.email||'').toLowerCase()===ADMIN;
+ window.pvIsAdmin=false;
  const safe=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const close=()=>root.style.display='none';
  function open(){root.style.display='block';load();}
  function clearForm(){editing=null;$id('pv-form-title').textContent='Publish a prompt';['pv-title','pv-desc','pv-content','pv-tags'].forEach(x=>$id(x).value='');$id('pv-published').checked=true;$id('pv-editor').hidden=true;}
  function form(row){editing=row?.id||null;$id('pv-form-title').textContent=row?'Edit prompt':'Publish a prompt';$id('pv-title').value=row?.title||'';$id('pv-desc').value=row?.description||'';$id('pv-content').value=row?.content||'';$id('pv-tags').value=row?.tags||'';$id('pv-published').checked=row?.published??true;$id('pv-editor').hidden=false;}
  async function authUI(){
-  const {data:{session}}=await client.auth.getSession();current=session?.user||null;
+  const {data:{session}}=await client.auth.getSession();current=session?.user||null;window.pvIsAdmin=admin();
   $id('pv-auth').innerHTML=admin()
    ? '<span>Signed in as administrator</span><button id="pv-logout">Sign out</button>'
    : '<input id="pv-email" type="email" placeholder="Administrator email" aria-label="Administrator email" style="max-width:280px"><button id="pv-login">Send sign-in link</button>';
@@ -452,6 +454,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  });
  client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
  window.pvRenderCommunity=()=>{if(document.getElementById('list'))list();};
+ window.pvDeleteCommunity=async id=>{if(!admin()){status('Administrator sign-in required.');return;}const row=rows.find(x=>x.id===id);if(!row)return;if(!await confirmDeletePrompt(row.title))return;const {error}=await client.from('prompts').delete().eq('id',id);if(error){status('Delete failed: '+error.message);return;}await load();status('Prompt deleted from the community database.');};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
 })();
 </script>
