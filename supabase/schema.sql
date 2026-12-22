@@ -50,3 +50,18 @@ grant insert, update, delete on public.prompts to authenticated;
 
 create index if not exists prompts_published_updated_at_idx
 on public.prompts (published, updated_at desc);
+
+
+-- Expose only the aggregate account count; never expose auth.users records.
+create or replace function public.get_registered_user_count()
+returns bigint
+language sql
+security definer
+set search_path = ''
+stable
+as $$
+  select count(*)::bigint from auth.users;
+$$;
+
+revoke all on function public.get_registered_user_count() from public;
+grant execute on function public.get_registered_user_count() to anon, authenticated;
