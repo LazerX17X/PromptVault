@@ -452,7 +452,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 #pv-auth-gate .pv-auth-card{width:min(100%,440px);background:var(--panel,#1b1d1f);border:1px solid var(--edge,#35383c);padding:26px;border-radius:14px}
 #pv-auth-gate h1{font-size:30px;margin:0 0 8px}
 #pv-auth-gate p{color:var(--mute,#94979b)}
-#pv-auth-gate input{width:100%;margin:12px 0}
+#pv-auth-gate input{width:100%;margin:8px 0 12px}
 #pv-auth-gate button{width:100%;margin-top:8px}
 #pv-auth-gate .pv-auth-status{min-height:24px;font-size:14px}
 #pv-cookie-banner{position:fixed;z-index:100001;left:14px;right:14px;bottom:14px;margin:auto;max-width:760px;background:var(--panel,#1b1d1f);color:var(--ink,#edece7);border:1px solid var(--edge,#555);box-shadow:0 12px 40px #0008;padding:18px;border-radius:12px}
@@ -461,21 +461,26 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 #pv-cookie-banner button{flex:1;min-width:150px}
 #pv-account{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--edge);font-size:13px}
 #pv-account[hidden]{display:none}
+#pv-user-count{margin-right:auto;color:var(--mute);font-variant-numeric:tabular-nums}
 </style>
 <div id="pv-auth-gate" hidden>
  <div class="pv-auth-card">
   <h1>Welcome to PromptVault</h1>
-  <p>Create an account or sign in with your email. We’ll send you a secure one-time sign-in link. No password required.</p>
+  <p id="pv-auth-intro">Create an account with an email and password, or sign in to your existing account.</p>
   <form id="pv-auth-form">
    <label for="pv-auth-email">Email address</label>
    <input id="pv-auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
-   <button class="p" type="submit" id="pv-auth-submit">Sign in / Create account</button>
+   <label for="pv-auth-password">Password</label>
+   <input id="pv-auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+   <button class="p" type="submit" id="pv-auth-submit">Sign in</button>
   </form>
+  <button type="button" id="pv-auth-toggle">Create a new account</button>
+  <button type="button" id="pv-auth-forgot">Forgot password? Send recovery link</button>
   <p class="pv-auth-status" id="pv-auth-status" role="status" aria-live="polite"></p>
-  <small>Access to PromptVault requires an account. Your sign-in session is stored on this device so you stay signed in.</small>
+  <small>Access to PromptVault requires an account. Your sign-in session is stored on this device.</small>
  </div>
 </div>
-<div id="pv-account" hidden><span id="pv-account-email"></span><button type="button" id="pv-signout">Sign out</button></div>
+<div id="pv-account" hidden><span id="pv-user-count">Registered users: …</span><span id="pv-account-email"></span><button type="button" id="pv-signout">Sign out</button></div>
 <div id="pv-cookie-banner" hidden role="dialog" aria-label="Cookie preferences">
  <strong>Cookie and storage preferences</strong>
  <p>PromptVault uses essential browser storage for sign-in sessions and security. No advertising or analytics cookies are currently used. You can change this choice later in your browser settings.</p>
@@ -492,8 +497,9 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  const gate=document.getElementById('pv-auth-gate'),form=document.getElementById('pv-auth-form');
  const status=document.getElementById('pv-auth-status'),submit=document.getElementById('pv-auth-submit');
  const account=document.getElementById('pv-account'),emailLabel=document.getElementById('pv-account-email');
- const banner=document.getElementById('pv-cookie-banner');
+ const banner=document.getElementById('pv-cookie-banner'),countLabel=document.getElementById('pv-user-count');
  const cookieName='pv_cookie_choice';
+ let mode='login',countTimer=null,recovery=false;
  function cookieGet(){return document.cookie.split('; ').find(x=>x.startsWith(cookieName+'='))?.split('=').slice(1).join('=')||'';}
  function cookieSet(value){document.cookie=cookieName+'='+encodeURIComponent(value)+'; Max-Age=31536000; Path=/; SameSite=Lax; Secure';}
  if(!cookieGet())banner.hidden=false;
@@ -505,23 +511,69 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  }
  function showSignedIn(session){
   gate.hidden=true;document.getElementById('app').style.visibility='visible';account.hidden=false;
-  emailLabel.textContent=session.user.email||'Signed in';
+  emailLabel.textContent=session.user.email||'Signed in';status.textContent='';
+  refreshCount();if(!countTimer)countTimer=setInterval(refreshCount,10000);
+ }
+ async function refreshCount(){
+  if(!client)return;
+  const {data,error}=await client.rpc('get_registered_user_count');
+  if(!error&&data!==null&&data!==undefined)countLabel.textContent='Registered users: '+Number(data).toLocaleString();
+ }
+ function setMode(next){
+  mode=next;recovery=false;
+  document.getElementById('pv-auth-intro').textContent=mode==='signup'?'Create your PromptVault account with your email and a password.':'Sign in with your email and password.';
+  submit.textContent=mode==='signup'?'Create account':'Sign in';
+  document.getElementById('pv-auth-toggle').textContent=mode==='signup'?'I already have an account':'Create a new account';
+  document.getElementById('pv-auth-forgot').hidden=mode==='signup';
+  document.getElementById('pv-auth-password').autocomplete=mode==='signup'?'new-password':'current-password';
   status.textContent='';
  }
  if(!client){showSignedOut('Sign-in service could not be loaded. Please reload the page.');return;}
+ document.getElementById('pv-auth-toggle').addEventListener('click',()=>setMode(mode==='signup'?'login':'signup'));
+ document.getElementById('pv-auth-forgot').addEventListener('click',async()=>{
+  const email=document.getElementById('pv-auth-email').value.trim();
+  if(!email){status.textContent='Enter your email address first.';return;}
+  status.textContent='Sending password recovery link…';
+  const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  status.textContent=error?'Could not send recovery link: '+error.message:'Recovery link sent. Check your inbox and open the link on this device.';
+ });
  form.addEventListener('submit',async e=>{
-  e.preventDefault();const email=document.getElementById('pv-auth-email').value.trim();
-  if(!email)return;
-  submit.disabled=true;status.textContent='Sending secure sign-in link…';
-  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});
+  e.preventDefault();
+  const email=document.getElementById('pv-auth-email').value.trim();
+  const password=document.getElementById('pv-auth-password').value;
+  if(!email||password.length<8){status.textContent='Enter a valid email and a password with at least 8 characters.';return;}
+  submit.disabled=true;
+  if(recovery){
+   status.textContent='Updating password…';
+   const {error}=await client.auth.updateUser({password});
+   submit.disabled=false;
+   if(error){status.textContent='Could not update password: '+error.message;return;}
+   recovery=false;setMode('login');status.textContent='Password updated. You can now sign in.';
+   await client.auth.signOut();showSignedOut('Password updated. Sign in with your new password.');return;
+  }
+  status.textContent=mode==='signup'?'Creating account…':'Signing in…';
+  const result=mode==='signup'
+   ? await client.auth.signUp({email,password,options:{emailRedirectTo:location.href}})
+   : await client.auth.signInWithPassword({email,password});
   submit.disabled=false;
-  status.textContent=error?'Could not send link: '+error.message:'Check your inbox. Open the sign-in link on this device to continue.';
+  if(result.error){status.textContent=(mode==='signup'?'Sign-up failed: ':'Sign-in failed: ')+result.error.message;return;}
+  if(mode==='signup'&&!result.data.session){status.textContent='Account created. Confirm your email using the link we sent, then sign in.';return;}
+  if(result.data.session)showSignedIn(result.data.session);
  });
  document.getElementById('pv-signout').addEventListener('click',async()=>{
+  if(countTimer){clearInterval(countTimer);countTimer=null;}
   await client.auth.signOut();showSignedOut('You have been signed out.');
  });
- client.auth.onAuthStateChange((_event,session)=>{
-  if(session)showSignedIn(session);else showSignedOut();
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='PASSWORD_RECOVERY'){
+   recovery=true;gate.hidden=false;document.getElementById('app').style.visibility='hidden';
+   document.getElementById('pv-auth-intro').textContent='Choose a new password for your PromptVault account.';
+   submit.textContent='Save new password';
+   document.getElementById('pv-auth-toggle').hidden=true;
+   document.getElementById('pv-auth-forgot').hidden=true;
+   document.getElementById('pv-auth-password').autocomplete='new-password';
+   status.textContent='Enter your new password below.';
+  }else if(session)showSignedIn(session);else showSignedOut();
  });
  client.auth.getSession().then(({data,error})=>{
   if(error)showSignedOut('Could not restore your session. Please sign in again.');
@@ -529,6 +581,5 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  });
 })();
 </script>
-
 </body>
 </html>
