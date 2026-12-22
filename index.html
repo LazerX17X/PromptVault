@@ -427,7 +427,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   <div id="pv-editor" hidden>
    <h3 id="pv-form-title">Publish a prompt</h3>
    <label>Title<input id="pv-title" maxlength="200" required></label>
-   <label>Description<input id="pv-desc" maxlength="500></label>
+   <label>Description<input id="pv-desc" maxlength="500"></label>
    <label>Prompt<textarea id="pv-content" rows="8" maxlength="50000" required></textarea></label>
    <label>Tags<input id="pv-tags" placeholder="AI, writing, coding"></label>
    <label><input id="pv-published" type="checkbox" checked style="width:auto"> Published (visible to visitors)</label>
@@ -442,7 +442,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 <script>
 (()=> {
  const URL='https://jppameridmjxuincxuke.supabase.co';
- const KEY='sb_publishable_v6TSPutLs6VU-j8UCpgAOpg_eyHwv8kY';
+ const KEY='sb_publishable_v6TSPutLs6VU-j8UCgAOpg_eyHwv8kY';
  const ADMIN='lestadgrabowski120@gmail.com';
  const $id=id=>document.getElementById(id);
  const root=$id('pv-shared');
