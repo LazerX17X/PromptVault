@@ -509,9 +509,17 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   gate.hidden=false;document.getElementById('app').style.visibility='hidden';account.hidden=true;
   if(message)status.textContent=message;
  }
+ async function ensureGuest(){
+  const {data:{session}}=await client.auth.getSession();
+  if(session){showSignedIn(session);return;}
+  status.textContent='Starting a secure guest session…';
+  const {data,error}=await client.auth.signInAnonymously();
+  if(error){showSignedOut('Guest access is unavailable: '+error.message);return;}
+  if(data.session)showSignedIn(data.session);
+ }
  function showSignedIn(session){
   gate.hidden=true;document.getElementById('app').style.visibility='visible';account.hidden=false;
-  emailLabel.textContent=session.user.email||'Signed in';status.textContent='';
+  emailLabel.textContent=session.user.email||'Guest session';status.textContent='';
   refreshCount();if(!countTimer)countTimer=setInterval(refreshCount,10000);
  }
  async function refreshCount(){
@@ -563,7 +571,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  });
  document.getElementById('pv-signout').addEventListener('click',async()=>{
   if(countTimer){clearInterval(countTimer);countTimer=null;}
-  await client.auth.signOut();showSignedOut('You have been signed out.');
+  await client.auth.signOut();await ensureGuest();
  });
  client.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
@@ -574,11 +582,11 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
    document.getElementById('pv-auth-forgot').hidden=true;
    document.getElementById('pv-auth-password').autocomplete='new-password';
    status.textContent='Enter your new password below.';
-  }else if(session)showSignedIn(session);else showSignedOut();
+  }else if(session)showSignedIn(session);else if(!recovery)ensureGuest();
  });
  client.auth.getSession().then(({data,error})=>{
   if(error)showSignedOut('Could not restore your session. Please sign in again.');
-  else if(data.session)showSignedIn(data.session);else showSignedOut();
+  else if(data.session)showSignedIn(data.session);else ensureGuest();
  });
 })();
 </script>
