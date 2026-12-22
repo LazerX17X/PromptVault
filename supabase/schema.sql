@@ -27,6 +27,17 @@ using (
   or (auth.jwt() ->> 'email') = 'lestadgrabowski120@gmail.com'
 );
 
+drop policy if exists "Anyone can publish prompts" on public.prompts;
+create policy "Anyone can publish prompts"
+on public.prompts for insert
+to anon, authenticated
+with check (
+  published = true
+  and char_length(trim(title)) between 1 and 200
+  and char_length(trim(content)) between 1 and 50000
+);
+
+-- The administrator may also create unpublished drafts.
 drop policy if exists "Only owner can insert prompts" on public.prompts;
 create policy "Only owner can insert prompts"
 on public.prompts for insert
@@ -47,7 +58,8 @@ to authenticated
 using ((auth.jwt() ->> 'email') = 'lestadgrabowski120@gmail.com');
 
 grant select on public.prompts to anon, authenticated;
-grant insert, update, delete on public.prompts to authenticated;
+grant insert on public.prompts to anon, authenticated;
+grant update, delete on public.prompts to authenticated;
 
 create index if not exists prompts_published_updated_at_idx
 on public.prompts (published, updated_at desc);
