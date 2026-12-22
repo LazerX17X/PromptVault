@@ -377,6 +377,32 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   $id('pv-logout')?.addEventListener('click',async()=>{await client.auth.signOut();await authUI();await load();});
   $id('pv-new')?.addEventListener('click',()=>form(null));
  }
+ function confirmDeletePrompt(title){
+  return new Promise(resolve=>{
+   const old=$id('pv-delete-confirm');if(old)old.remove();
+   const overlay=document.createElement('div');
+   overlay.id='pv-delete-confirm';
+   overlay.setAttribute('role','presentation');
+   overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px;';
+   const dialog=document.createElement('div');
+   dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-modal','true');
+   dialog.setAttribute('aria-labelledby','pv-delete-title');
+   dialog.style.cssText='width:min(100%,420px);background:var(--card,#1d1d1d);color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:20px;box-shadow:0 16px 48px rgba(0,0,0,.4);';
+   const heading=document.createElement('h3');heading.id='pv-delete-title';heading.textContent='Delete prompt?';
+   const message=document.createElement('p');message.textContent='Are you sure you want to permanently delete “'+String(title||'this prompt')+'”? This cannot be undone.';
+   const actions=document.createElement('div');actions.style.cssText='display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px;';
+   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';
+   const confirm=document.createElement('button');confirm.type='button';confirm.textContent='Delete permanently';confirm.style.cssText='background:#b42318;color:white;border:0;border-radius:8px;padding:10px 14px;';
+   actions.append(cancel,confirm);dialog.append(heading,message,actions);overlay.append(dialog);document.body.append(overlay);
+   const finish=value=>{overlay.remove();resolve(value);};
+   cancel.addEventListener('click',()=>finish(false));
+   confirm.addEventListener('click',()=>finish(true));
+   overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false);});
+   const onKey=e=>{if(e.key==='Escape'){document.removeEventListener('keydown',onKey);finish(false);}};
+   document.addEventListener('keydown',onKey);
+   cancel.focus();
+  });
+ }
  async function load(){
   status('Loading published prompts…');
   await authUI();
@@ -401,7 +427,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  $id('pv-items').addEventListener('click',async e=>{
   const copy=e.target.closest('[data-pv-copy]');if(copy){const row=rows.find(x=>x.id===copy.dataset.pvCopy);if(row){try{await navigator.clipboard.writeText(row.content);status('Prompt copied.');}catch{status('Copy unavailable in this browser.');}}return;}
   const edit=e.target.closest('[data-pv-edit]');if(edit&&admin()){form(rows.find(x=>x.id===edit.dataset.pvEdit));return;}
-  const del=e.target.closest('[data-pv-delete]');if(del&&admin()&&confirm('Delete this shared prompt?')){try{await api('/'+encodeURIComponent(del.dataset.pvDelete),{method:'DELETE'});await load();}catch(error){status('Delete failed: '+error.message);}}
+  const del=e.target.closest('[data-pv-delete]');if(del&&admin()){const row=rows.find(x=>x.id===del.dataset.pvDelete);if(!await confirmDeletePrompt(row?.title))return;try{await api('/'+encodeURIComponent(del.dataset.pvDelete),{method:'DELETE'});await load();}catch(error){status('Delete failed: '+error.message);}}
  });
  client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
