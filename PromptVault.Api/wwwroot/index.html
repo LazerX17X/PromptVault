@@ -455,5 +455,91 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
 })();
 </script>
-\n</body>
+\n
+<style>
+#app{visibility:hidden}
+#pv-auth-gate{position:fixed;inset:0;z-index:100000;background:var(--bg,#131415);color:var(--ink,#edece7);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif}
+#pv-auth-gate[hidden]{display:none}
+#pv-auth-gate .pv-auth-card{width:min(100%,440px);background:var(--panel,#1b1d1f);border:1px solid var(--edge,#35383c);padding:26px;border-radius:14px}
+#pv-auth-gate h1{font-size:30px;margin:0 0 8px}
+#pv-auth-gate p{color:var(--mute,#94979b)}
+#pv-auth-gate input{width:100%;margin:12px 0}
+#pv-auth-gate button{width:100%;margin-top:8px}
+#pv-auth-gate .pv-auth-status{min-height:24px;font-size:14px}
+#pv-cookie-banner{position:fixed;z-index:100001;left:14px;right:14px;bottom:14px;margin:auto;max-width:760px;background:var(--panel,#1b1d1f);color:var(--ink,#edece7);border:1px solid var(--edge,#555);box-shadow:0 12px 40px #0008;padding:18px;border-radius:12px}
+#pv-cookie-banner[hidden]{display:none}
+#pv-cookie-banner .pv-cookie-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#pv-cookie-banner button{flex:1;min-width:150px}
+#pv-account{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--edge);font-size:13px}
+#pv-account[hidden]{display:none}
+</style>
+<div id="pv-auth-gate" hidden>
+ <div class="pv-auth-card">
+  <h1>Welcome to PromptVault</h1>
+  <p>Create an account or sign in with your email. We’ll send you a secure one-time sign-in link. No password required.</p>
+  <form id="pv-auth-form">
+   <label for="pv-auth-email">Email address</label>
+   <input id="pv-auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+   <button class="p" type="submit" id="pv-auth-submit">Sign in / Create account</button>
+  </form>
+  <p class="pv-auth-status" id="pv-auth-status" role="status" aria-live="polite"></p>
+  <small>Access to PromptVault requires an account. Your sign-in session is stored on this device so you stay signed in.</small>
+ </div>
+</div>
+<div id="pv-account" hidden><span id="pv-account-email"></span><button type="button" id="pv-signout">Sign out</button></div>
+<div id="pv-cookie-banner" hidden role="dialog" aria-label="Cookie preferences">
+ <strong>Cookie and storage preferences</strong>
+ <p>PromptVault uses essential browser storage for sign-in sessions and security. No advertising or analytics cookies are currently used. You can change this choice later in your browser settings.</p>
+ <div class="pv-cookie-actions">
+  <button type="button" id="pv-cookie-necessary">Only necessary</button>
+  <button type="button" class="p" id="pv-cookie-all">Accept all</button>
+ </div>
+</div>
+<script>
+(()=> {
+ const URL='https://jppameridmjxuincxuke.supabase.co';
+ const KEY='sb_publishable_v6TSPutLs6VU-j8UCgAOpg_eyHwv8kY';
+ const client=window.supabase?.createClient(URL,KEY);
+ const gate=document.getElementById('pv-auth-gate'),form=document.getElementById('pv-auth-form');
+ const status=document.getElementById('pv-auth-status'),submit=document.getElementById('pv-auth-submit');
+ const account=document.getElementById('pv-account'),emailLabel=document.getElementById('pv-account-email');
+ const banner=document.getElementById('pv-cookie-banner');
+ const cookieName='pv_cookie_choice';
+ function cookieGet(){return document.cookie.split('; ').find(x=>x.startsWith(cookieName+'='))?.split('=').slice(1).join('=')||'';}
+ function cookieSet(value){document.cookie=cookieName+'='+encodeURIComponent(value)+'; Max-Age=31536000; Path=/; SameSite=Lax; Secure';}
+ if(!cookieGet())banner.hidden=false;
+ document.getElementById('pv-cookie-necessary').addEventListener('click',()=>{cookieSet('necessary');banner.hidden=true;});
+ document.getElementById('pv-cookie-all').addEventListener('click',()=>{cookieSet('all');banner.hidden=true;});
+ function showSignedOut(message=''){
+  gate.hidden=false;document.getElementById('app').style.visibility='hidden';account.hidden=true;
+  if(message)status.textContent=message;
+ }
+ function showSignedIn(session){
+  gate.hidden=true;document.getElementById('app').style.visibility='visible';account.hidden=false;
+  emailLabel.textContent=session.user.email||'Signed in';
+  status.textContent='';
+ }
+ if(!client){showSignedOut('Sign-in service could not be loaded. Please reload the page.');return;}
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const email=document.getElementById('pv-auth-email').value.trim();
+  if(!email)return;
+  submit.disabled=true;status.textContent='Sending secure sign-in link…';
+  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});
+  submit.disabled=false;
+  status.textContent=error?'Could not send link: '+error.message:'Check your inbox. Open the sign-in link on this device to continue.';
+ });
+ document.getElementById('pv-signout').addEventListener('click',async()=>{
+  await client.auth.signOut();showSignedOut('You have been signed out.');
+ });
+ client.auth.onAuthStateChange((_event,session)=>{
+  if(session)showSignedIn(session);else showSignedOut();
+ });
+ client.auth.getSession().then(({data,error})=>{
+  if(error)showSignedOut('Could not restore your session. Please sign in again.');
+  else if(data.session)showSignedIn(data.session);else showSignedOut();
+ });
+})();
+</script>
+
+</body>
 </html>
