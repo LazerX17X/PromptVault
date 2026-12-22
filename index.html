@@ -79,6 +79,7 @@ h3.w{font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spa
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 let items=[],cats=[],cols=[],db,view='home',layout='',closed=new Set,dl=null;
+window.pvCommunityPrompts=[];
 const MAX=10*1048576,d=$('#d');
 const say=t=>{$('#toast').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('#toast').textContent='',4000)};
 const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -92,19 +93,20 @@ function render(){
 $('nav').innerHTML=Object.entries(names).map(([k,v])=>`<button class="v ${view===k?'on':''}" data-a="view" data-id="${k}">${v}</button>`).join('')+`<hr><div class="row"><b>Categories</b><button data-a="cat">Add</button></div>${tree()}<hr><div class="row"><b>Collections</b><button data-a="col">Add</button></div>${cols.map(c=>`<div class="tree"><button class="n ${view===c.id?'on':''}" data-a="view" data-id="${esc(c.id)}">${esc(c.name)} <small>${items.filter(i=>!i.archived&&i.cols?.includes(c.id)).length}</small></button><button data-a="col" data-id="${esc(c.id)}" aria-label="Edit ${esc(c.name)}">⋯</button></div>`).join('')}<hr><button class="v" data-a="export">Export backup</button><button class="v" data-a="import">Import backup</button><button class="v" data-a="theme">Light or dark</button><p><small>Private: saved only in this browser, not encrypted and not synced. Export backups regularly.</small></p>`;
 list()}
 function list(){
-const tags=i=>(i.tags||'').split(',').map(t=>t.trim()).filter(Boolean),all=[...new Set(items.flatMap(tags))].sort(),tag=all.includes($('#tag').value)?$('#tag').value:'';
+const combined=[...items,...(window.pvCommunityPrompts||[])];
+const tags=i=>(i.tags||'').split(',').map(t=>t.trim()).filter(Boolean),all=[...new Set(combined.flatMap(tags))].sort(),tag=all.includes($('#tag').value)?$('#tag').value:'';
 $('#tag').innerHTML='<option value="">All tags</option>'+all.map(t=>`<option ${t===tag?'selected':''}>${esc(t)}</option>`).join('');
 const q=$('#q').value.trim().toLowerCase(),s=$('#sort').value,ids=under(view);
-let l=items.filter(i=>(view==='arch')===!!i.archived&&(view==='home'||view==='all'||view==='arch'||view===i.type||(view==='fav'&&i.fav)||(view==='recent'&&i.usedAt)||ids.includes(i.cat)||i.cols?.includes(view))&&(!tag||tags(i).includes(tag))&&[i.title,i.desc,i.content,i.tags,i.notes,i.name,path(i.cat)].join(' ').toLowerCase().includes(q));
+let l=combined.filter(i=>(view==='arch')===!!i.archived&&(view==='home'||view==='all'||view==='arch'||view===i.type||(view==='fav'&&i.fav)||(view==='recent'&&i.usedAt)||ids.includes(i.cat)||i.cols?.includes(view))&&(!tag||tags(i).includes(tag))&&[i.title,i.desc,i.content,i.tags,i.notes,i.name,path(i.cat)].join(' ').toLowerCase().includes(q));
 l.sort((a,b)=>s==='az'?a.title.localeCompare(b.title):s==='old'?a.created-b.created:s==='used'||view==='recent'?(b.usedAt||0)-(a.usedAt||0):s==='most'?b.uses-a.uses:b.created-a.created);
 $('#h').textContent=names[view]||path(view)||cols.find(c=>c.id===view)?.name||'';
-const mb=(items.reduce((n,i)=>n+(i.blob?.size||0),0)/1048576).toFixed(2);
-$('#sum').textContent=`${items.filter(i=>i.type==='prompt').length} prompts, ${items.filter(i=>i.type==='file').length} files, ${cats.filter(c=>!c.parent).length} categories, ${cats.filter(c=>c.parent).length} subcategories, ${cols.length} collections, ${items.filter(i=>i.fav).length} favorites, ${mb} MB of files`;
+const mb=(items.reduce((n,i)=>n+(i.blob?.size||0),0)/1048576).toFixed(2),promptCount=combined.filter(i=>i.type==='prompt'&&!i.archived).length;
+$('#sum').textContent=`${promptCount} prompts (${items.filter(i=>i.type==='prompt').length} local, ${(window.pvCommunityPrompts||[]).length} community), ${items.filter(i=>i.type==='file').length} files, ${cats.filter(c=>!c.parent).length} categories, ${cats.filter(c=>c.parent).length} subcategories, ${cols.length} collections, ${items.filter(i=>i.fav).length} favorites, ${mb} MB of files`;
 $('#list').className=layout;
-const card=i=>`<article style="--c:${esc(cats.find(c=>c.id===i.cat)?.color||'var(--edge)')}"><h3>${esc(i.title)}</h3><small>${esc(path(i.cat)||'Uncategorized')}${i.tags?', tags: '+esc(i.tags):''}</small><p class="m">${esc((i.desc||i.content||i.name||'').slice(0,120))}</p><div class="row"><button class="p" data-a="${i.type==='prompt'?'use':'open'}" data-id="${esc(i.id)}">${i.type==='prompt'?'Use':'Open'}</button><button data-a="edit" data-id="${esc(i.id)}">Edit</button><button data-a="fav" data-id="${esc(i.id)}" aria-pressed="${!!i.fav}" aria-label="Favorite">${i.fav?'★':'☆'}</button></div></article>`;
+const card=i=>`<article style="--c:${esc(cats.find(c=>c.id===i.cat)?.color||'var(--edge)')}"><h3>${esc(i.title)}</h3><small>${i.community?'Community prompt':esc(path(i.cat)||'Uncategorized')}${i.tags?', tags: '+esc(i.tags):''}</small><p class="m">${esc((i.desc||i.content||i.name||'').slice(0,120))}</p><div class="row"><button class="p" data-a="${i.community?'use-community':i.type==='prompt'?'use':'open'}" data-id="${esc(i.id)}">${i.type==='prompt'?'Use':'Open'}</button>${i.community?'':'<button data-a="edit" data-id="'+esc(i.id)+'">Edit</button><button data-a="fav" data-id="'+esc(i.id)+'" aria-pressed="'+!!i.fav+'" aria-label="Favorite">'+(i.fav?'★':'☆')+'</button>'}</div></article>`;
 $('#list').innerHTML=view==='home'&&!q&&!tag?home(card):l.map(card).join('')||'<p class="m">Nothing here yet. Create a prompt or upload a file.</p>'}
-function home(card){const a=items.filter(i=>!i.archived),by=k=>a.filter(i=>i[k]).sort((x,y)=>y[k]-x[k]);let t;try{t=+localStorage.pvBackup}catch{}
-return `<div class="tiles">${[['all','Resources',a.length],['prompt','Prompts',a.filter(i=>i.type==='prompt').length],['file','Files',a.filter(i=>i.type==='file').length],['fav','Favorites',a.filter(i=>i.fav).length]].map(([v,n,c])=>`<button class="tile" data-a="view" data-id="${v}"><b>${c}</b>${n}</button>`).join('')}</div><p class="w m">Last backup: ${t?new Date(t).toLocaleDateString():'never'} <button data-a="export">Export backup</button></p>`+[['Recently added',by('created')],['Recently used',by('usedAt')],['Most used',by('uses')],['Favorites',a.filter(i=>i.fav)]].map(([n,l])=>l.length?`<h3 class="w">${n}</h3>`+l.slice(0,3).map(card).join(''):'').join('')+(a.length?'':'<p class="w m">Create a prompt or upload a file to get started.</p>')}
+function home(card){const a=[...items,...(window.pvCommunityPrompts||[])].filter(i=>!i.archived),by=k=>a.filter(i=>i[k]).sort((x,y)=>(y[k]||0)-(x[k]||0));let t;try{t=+localStorage.pvBackup}catch{}
+return `<div class="tiles">${[['all','Resources',a.length],['prompt','Prompts',a.filter(i=>i.type==='prompt').length],['file','Files',a.filter(i=>i.type==='file').length],['fav','Favorites',a.filter(i=>i.fav).length]].map(([v,n,c])=>`<button class="tile" data-a="view" data-id="${v}"><b>${c}</b>${n}</button>`).join('')}</div><p class="w m">Last backup: ${t?new Date(t).toLocaleDateString():'never'} <button data-a="export">Export backup</button></p>`+'<h3 class="w">All prompts</h3>'+a.filter(i=>i.type==='prompt').sort((x,y)=>(y.created||0)-(x.created||0)).map(card).join('')+[['Recently added',by('created')],['Recently used',by('usedAt')],['Most used',by('uses')],['Favorites',a.filter(i=>i.fav)]].map(([n,l])=>l.length?`<h3 class="w">${n}</h3>`+l.slice(0,3).map(card).join(''):'').join('')+(a.length?'':'<p class="w m">Create a prompt or upload a file to get started.</p>')}
 function colForm(c){modal(field('name','Collection name',c?.name||'','required')+(c?'<label><input type="checkbox" name="del"> Delete this collection (its resources are kept)</label>':''),async f=>{
 if(f.del){if(!await write('cols',c.id,1))return false;cols=cols.filter(x=>x!==c);view='home';return}
 const n={id:c?.id||uid(),name:f.name};if(!await write('cols',n))return false;cols=c?cols.map(x=>x.id===n.id?n:x):[...cols,n]})}
@@ -158,6 +160,7 @@ if(i.type==='file'){const m=str(r.blob).match(/^data:([^,]*?);base64,(.*)$/);if(
 if(await write('items',i))items.push(i)}say('Import finished')},'Import')}catch{say('That file is not a valid backup.')}};x.click()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const {a,id}=b.dataset,i=items.find(x=>x.id===id),c=cats.find(x=>x.id===id);
 if(a==='view'){view=id;$('#app').classList.remove('open');render()}
+if(a==='use-community'){const p=(window.pvCommunityPrompts||[]).find(x=>x.id===id);if(p)use(p)}
 if(a==='menu')$('#app').classList.toggle('open');
 if(a==='fold'){closed.has(id)?closed.delete(id):closed.add(id);render()}
 if(a==='col')colForm(cols.find(x=>x.id===id));if(a==='new')edit();if(a==='edit')edit(i);if(a==='use')use(i);if(a==='open')open(i);if(a==='cat')catForm(c);if(a==='delcat')delCat(c);
@@ -427,7 +430,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   await authUI();
   const {data,error}=await client.from('prompts').select('id,title,description,content,tags,published,created_at,updated_at').order('updated_at',{ascending:false});
   if(error){status('Could not load prompts: '+error.message+' — Check that supabase/schema.sql was executed.');return;}
-  rows=data||[];status(rows.length+' shared prompt(s).');
+  rows=data||[];window.pvCommunityPrompts=rows.filter(row=>row.published).map(row=>({id:'community-'+row.id,type:'prompt',title:row.title,desc:row.description||'',content:row.content,tags:row.tags||'',created:Date.parse(row.created_at)||Date.now(),uses:0,usedAt:0,community:true,sourceId:row.id}));window.pvRenderCommunity?.();status(rows.length+' shared prompt(s).');
   $id('pv-items').innerHTML=rows.filter(row=>row.published||admin()).map(row=>'<article><h3>'+safe(row.title)+'</h3><small>'+safe(row.tags||'Community prompt')+'</small><p class="m">'+safe(row.description||row.content.slice(0,160))+'</p><div class="pv-actions"><button class="p" data-pv-copy="'+safe(row.id)+'">Copy prompt</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No published prompts yet.</p>';
  }
  $id('pv-close').addEventListener('click',close);
@@ -448,6 +451,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   const del=e.target.closest('[data-pv-delete]');if(del&&admin()){const row=rows.find(x=>x.id===del.dataset.pvDelete);if(!await confirmDeletePrompt(row?.title))return;const {error}=await client.from('prompts').delete().eq('id',del.dataset.pvDelete);if(error)status('Delete failed: '+error.message);else await load();}
  });
  client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
+ window.pvRenderCommunity=()=>{if(document.getElementById('list'))list();};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
 })();
 </script>
