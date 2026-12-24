@@ -806,7 +806,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 
 <style id="pv-legal-contact-styles">
 /* PromptVault legal pages and Supabase contact form */
-#pv-contact-area{max-width:1080px;margin:32px auto 24px;padding:0 16px 24px;color:var(--ink)}
+#pv-contact-area{grid-column:1/-1;width:100%;min-width:0;max-width:1080px;margin:32px auto 24px;padding:0 16px 24px;color:var(--ink)}
 #pv-contact-area .pv-legal-card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;margin:14px 0;min-width:0}
 #pv-contact-area h2{margin:0 0 12px}
 #pv-contact-area label{display:block;margin:10px 0 5px}
