@@ -907,6 +907,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
  window.pvDeleteCommunity=async id=>{if(!admin()){status('Administrator sign-in required.');return;}const row=rows.find(x=>x.id===id);if(!row)return;if(!await confirmDeletePrompt(row.title))return;const {error}=await client.from('prompts').delete().eq('id',id);if(error){status('Delete failed: '+error.message);return;}await load();status('Prompt deleted from the community database.');};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
 })();
+</script>
 <script>
 (()=>{const root=document.getElementById('pv-reviews');if(!root||!window.supabase)return;
 const db=window.supabase.createClient('https://jppameridmjxuincxuke.supabase.co','sb_publishable_v6TSPutLs6VU-j8UCgAOpg_eyHwv8kY');
@@ -924,7 +925,6 @@ el('pv-review-form').onsubmit=async e=>{e.preventDefault();const u=await db.auth
 el('pv-reviews-list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const u=await db.auth.getUser();if(!u.data.user){say('Please sign in first.');return}const id=b.dataset.like||b.dataset.reply||b.dataset.edit||b.dataset.delete||b.dataset.replyEdit||b.dataset.replyDelete;if(!id)return;let res;if(b.dataset.like){const exists=lk.some(x=>x.review_id===id&&x.user_id===u.data.user.id);res=exists?await db.from('review_likes').delete().eq('review_id',id).eq('user_id',u.data.user.id):await db.from('review_likes').insert({review_id:id,user_id:u.data.user.id})}else if(b.dataset.reply){const body=prompt('Write your reply:');if(!body?.trim())return;res=await db.from('review_replies').insert({review_id:id,user_id:u.data.user.id,body:body.trim()})}else if(b.dataset.edit){const r=rv.find(x=>x.id===id);if(r&&r.user_id===u.data.user.id)form(r);return}else if(b.dataset.delete){if(!confirm('Delete your review and replies?'))return;res=await db.from('prompt_reviews').delete().eq('id',id).eq('user_id',u.data.user.id)}else if(b.dataset.replyEdit){const r=rp.find(x=>x.id===id);if(!r||r.user_id!==u.data.user.id)return;const body=prompt('Edit your reply:',r.body);if(body===null)return;res=await db.from('review_replies').update({body:body.trim(),updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',u.data.user.id)}else if(b.dataset.replyDelete){if(!confirm('Delete your reply?'))return;res=await db.from('review_replies').delete().eq('id',id).eq('user_id',u.data.user.id)}if(res?.error)say('Action failed: '+res.error.message);else await load()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-review-prompt]');if(b)open(b.dataset.reviewPrompt,b.dataset.reviewTitle)});
 })();
-</script>
 </script>
 <style>
 #app{visibility:visible}
