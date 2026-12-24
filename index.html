@@ -669,5 +669,61 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   #pv-shared .pv-community-toolbar select{width:100%;max-width:100%}
 }
 </style>
+
+<style id="pv-all-prompts-layout-fix">
+/* Fix dashboard and All prompts cards on narrow screens */
+/* The old mobile article grid reserved a 32px number column even after
+   the card counter was hidden. That squeezed all prompt text into 32px. */
+#list article{
+  display:block!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%;
+  min-width:0;
+  padding:16px!important;
+  overflow-wrap:anywhere;
+}
+#list article::before{display:none!important;content:none!important}
+#list article>h3,
+#list article>small,
+#list article>p{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:0 0 8px;
+  grid-column:auto!important;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+#list article>.row{
+  display:flex;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  width:100%;
+  max-width:100%;
+  justify-self:auto;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+#list article>.row button{
+  display:inline-flex;
+  width:auto;
+  min-width:40px;
+  max-width:100%;
+  flex:0 0 auto;
+  writing-mode:horizontal-tb;
+  white-space:normal;
+}
+#list article>small .pv-tag{
+  display:inline-flex;
+  width:auto;
+  min-width:0;
+  max-width:100%;
+  margin:2px 4px 2px 0;
+  writing-mode:horizontal-tb;
+  white-space:normal;
+}
+</style>
 </body>
 </html>
