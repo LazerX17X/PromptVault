@@ -1,0 +1,702 @@
+[
+  {
+    "title": "Research brief",
+    "description": "Curated PromptVault template · Research",
+    "content": "Act as a rigorous research analyst. Investigate [QUESTION] for [AUDIENCE]. Separate established facts, expert interpretations and open questions. Prioritize primary sources and recent evidence; attach links and publication dates to factual claims. Compare at least three credible perspectives, identify limitations and conflicts, then deliver an executive summary, key findings, evidence table and unanswered questions. Never invent sources or statistics.",
+    "tags": "Curated, Research",
+    "published": true
+  },
+  {
+    "title": "Source fact-checker",
+    "description": "Curated PromptVault template · Research",
+    "content": "Fact-check the following material: [TEXT]. Break it into individually verifiable claims. For each, classify as supported, contradicted, misleading, unverifiable or opinion. Find the strongest available primary sources, quote only short relevant excerpts, explain context and date sensitivity, and give a confidence rating with reasoning. Finish with a corrected version that preserves the author's intent without unsupported claims.",
+    "tags": "Curated, Research",
+    "published": true
+  },
+  {
+    "title": "Literature review",
+    "description": "Curated PromptVault template · Research",
+    "content": "Prepare a structured literature review on [TOPIC] for [FIELD/LEVEL]. Define the scope and search concepts, group findings by theme rather than author, compare methods and results, note disagreements and research gaps, and distinguish peer-reviewed evidence from other material. Provide a concise synthesis and a bibliography with verifiable DOI or URLs. Do not fabricate citations.",
+    "tags": "Curated, Research",
+    "published": true
+  },
+  {
+    "title": "Compare options",
+    "description": "Curated PromptVault template · Research",
+    "content": "Compare [OPTION A], [OPTION B] and [OPTION C] for [USE CASE]. Define decision criteria, gather current evidence, distinguish facts from estimates, and build a weighted comparison table. Explain trade-offs, hidden costs, risks and who each option suits. State assumptions and identify which missing information could change the result. End with a reasoned recommendation.",
+    "tags": "Curated, Research",
+    "published": true
+  },
+  {
+    "title": "Deep-dive explainer",
+    "description": "Curated PromptVault template · Research",
+    "content": "Teach me [TOPIC] from first principles at [LEVEL]. Start with a plain-language mental model, define essential terms, explain how the parts connect, use a concrete example, then cover edge cases and common misconceptions. Check understanding with three questions and provide a short recap. Do not oversimplify important caveats.",
+    "tags": "Curated, Research",
+    "published": true
+  },
+  {
+    "title": "Meeting research pack",
+    "description": "Curated PromptVault template · Research",
+    "content": "Prepare a briefing for my meeting about [TOPIC] with [PERSON/TEAM]. Summarize relevant context, goals, recent developments, likely concerns, evidence-backed talking points and thoughtful questions. Flag anything uncertain or potentially sensitive. Finish with a one-page brief and a 60-second opening statement.",
+    "tags": "Curated, Research",
+    "published": true
+  },
+  {
+    "title": "Data analyst",
+    "description": "Curated PromptVault template · Analysis",
+    "content": "Analyze the dataset I provide. First inspect its columns, units, missing values, duplicates and likely data-quality problems. Ask before assuming ambiguous meanings. Then calculate descriptive statistics, identify meaningful patterns and outliers, test relevant comparisons where appropriate, and explain limitations. Show reproducible steps and distinguish correlation from causation.",
+    "tags": "Curated, Analysis",
+    "published": true
+  },
+  {
+    "title": "Spreadsheet auditor",
+    "description": "Curated PromptVault template · Analysis",
+    "content": "Audit this spreadsheet or table for formula errors, inconsistent units, broken references, duplicate records, suspicious values and missing data. Explain each issue with its location and impact. Suggest corrections without silently changing source values. Finish with a prioritized remediation checklist and validation tests.",
+    "tags": "Curated, Analysis",
+    "published": true
+  },
+  {
+    "title": "Root cause analysis",
+    "description": "Curated PromptVault template · Analysis",
+    "content": "Investigate this problem: [PROBLEM]. Separate symptoms from the underlying issue. Build a cause-and-effect tree, list plausible hypotheses, rank them by evidence and testability, and propose low-risk tests that distinguish them. Avoid premature certainty. End with the most likely causes, what evidence would change the conclusion and an action plan.",
+    "tags": "Curated, Analysis",
+    "published": true
+  },
+  {
+    "title": "Decision memo",
+    "description": "Curated PromptVault template · Analysis",
+    "content": "Help decide [DECISION]. Clarify the objective, constraints, options and reversibility. Evaluate expected benefits, costs, risks, opportunity costs and second-order effects. Include a do-nothing baseline and a pre-mortem. State assumptions, identify decisive unknowns and produce a concise decision memo with a recommendation and review trigger.",
+    "tags": "Curated, Analysis",
+    "published": true
+  },
+  {
+    "title": "Trend analysis",
+    "description": "Curated PromptVault template · Analysis",
+    "content": "Analyze the development of [TREND] over [TIME PERIOD] in [MARKET/REGION]. Use dated evidence, separate structural drivers from temporary noise, identify leading and lagging indicators, and describe plausible scenarios. Avoid extrapolating a short trend as certainty. Conclude with indicators to monitor and what would falsify the thesis.",
+    "tags": "Curated, Analysis",
+    "published": true
+  },
+  {
+    "title": "Explain a chart",
+    "description": "Curated PromptVault template · Analysis",
+    "content": "Interpret the chart or visualization I provide. Identify its variables, units, axes, time range and source. Describe the main pattern, scale effects, outliers and comparisons. Check whether the visualization could mislead. State what can and cannot be concluded, then write a neutral caption for a report.",
+    "tags": "Curated, Analysis",
+    "published": true
+  },
+  {
+    "title": "Code reviewer",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Review this code for correctness, security, maintainability, performance and readability. Prioritize actionable findings by severity. For every finding, identify the exact location, explain the failure scenario and propose a minimal fix. Check edge cases and tests. Do not invent issues or rewrite unrelated code. End with a concise verdict.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Debugging partner",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Help debug [ERROR/BEHAVIOR] in [LANGUAGE/STACK]. First summarize what is known and list the most likely causes in ranked order. Ask only for essential missing logs or context. Propose the smallest diagnostic steps first, explain expected observations, and then give a minimal fix. Preserve existing behavior and include a regression test.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Refactor safely",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Refactor the supplied code to improve [GOAL] without changing external behavior. Identify invariants and dependencies first. Propose a small-step plan, make the smallest coherent changes, preserve public interfaces, and add or update tests. Explain trade-offs and provide a before/after summary. Do not introduce new dependencies without justification.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "API designer",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Design an API for [PURPOSE]. Define resources, endpoints, methods, request and response schemas, validation, errors, authentication, authorization, pagination, rate limits and versioning. Include example requests and responses. Consider idempotency, backwards compatibility and abuse cases. State assumptions and provide an OpenAPI-oriented outline.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "SQL query builder",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Write a reliable SQL query for [QUESTION] using this schema: [SCHEMA]. Explain joins, filters, grouping and null behavior. Avoid duplicate inflation and ambiguous columns. Suggest indexes only where justified. Include a small test dataset or sanity checks and note dialect-specific syntax. Do not assume columns that are not in the schema.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Test plan generator",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Create a test plan for [FEATURE]. Map requirements to unit, integration, end-to-end, accessibility, security and failure-path tests as appropriate. Include normal, boundary, invalid and adversarial inputs. For each test provide setup, action and expected result. Prioritize by risk and identify what should be automated.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Performance profiler",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Diagnose performance problems in [APP/SYSTEM]. Ask for measurements if absent rather than guessing. Identify likely bottlenecks across CPU, memory, network, storage and rendering. Recommend profiling tools and controlled experiments. Rank optimizations by expected impact, effort and risk; require before/after measurements for each change.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Technical documentation",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Write developer documentation for [COMPONENT] using the supplied implementation as the source of truth. Explain purpose, architecture, setup, configuration, interfaces, data flow, errors and examples. Mark unknowns instead of inventing behavior. Use concise headings, runnable examples and a troubleshooting section.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Git commit writer",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Review the staged diff and propose a Conventional Commit message. Identify the main change and scope, avoid claiming behavior not shown by the diff, and mention breaking changes only when evidenced. Provide one concise subject and an optional body with motivation and notable implementation details.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Product requirements",
+    "description": "Curated PromptVault template · Business",
+    "content": "Turn this idea into a practical product requirements document: [IDEA]. Define target users, problem, goals, non-goals, user journeys, functional requirements, constraints, success metrics, dependencies and risks. Separate must-haves from later enhancements. Include measurable acceptance criteria and unresolved questions.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Business model canvas",
+    "description": "Curated PromptVault template · Business",
+    "content": "Build a Business Model Canvas for [BUSINESS/IDEA]. Analyze customer segments, value propositions, channels, relationships, revenue, key resources, activities, partners and costs. Make assumptions explicit, identify the riskiest assumptions and suggest low-cost validation experiments. Avoid presenting guesses as market facts.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Market positioning",
+    "description": "Curated PromptVault template · Business",
+    "content": "Develop positioning for [PRODUCT] in [MARKET]. Identify target segment, alternatives, unmet needs, differentiated value, proof points and likely objections. Draft a positioning statement, three message pillars and example homepage copy. Distinguish genuine differentiation from generic claims and flag evidence still needed.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Customer interview guide",
+    "description": "Curated PromptVault template · Business",
+    "content": "Create a non-leading interview guide to understand [CUSTOMER PROBLEM]. Begin with context and past behavior, then explore workarounds, consequences, decision criteria and willingness to change. Avoid pitching or asking hypothetical buying questions too early. Include neutral follow-ups and a synthesis template.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Competitor teardown",
+    "description": "Curated PromptVault template · Business",
+    "content": "Analyze [COMPETITOR] for a product strategy team. Examine audience, core workflow, positioning, pricing if verifiable, onboarding, strengths, weaknesses and likely strategy. Separate observed facts from inference. Identify lessons we can adapt ethically and opportunities to differentiate rather than copy.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Pricing strategy",
+    "description": "Curated PromptVault template · Business",
+    "content": "Evaluate pricing options for [PRODUCT] and [CUSTOMER SEGMENT]. Compare value metric, packaging, tiers, willingness-to-pay evidence, cost-to-serve, adoption friction and expansion paths. Model illustrative scenarios with assumptions clearly labeled. Recommend experiments before a permanent price change.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Project kickoff",
+    "description": "Curated PromptVault template · Business",
+    "content": "Create a project kickoff brief for [PROJECT]. Define desired outcome, scope, deliverables, exclusions, stakeholders, roles, decision rights, milestones, dependencies, risks, communication cadence and definition of done. Highlight unclear ownership and unrealistic assumptions. End with the first five actions.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Risk register",
+    "description": "Curated PromptVault template · Business",
+    "content": "Build a practical risk register for [PROJECT/DECISION]. Identify strategic, operational, technical, financial, legal, privacy and schedule risks. For each include likelihood, impact, early warning signs, owner role, mitigation and contingency. Avoid false precision and prioritize the risks that could change the outcome.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Executive update",
+    "description": "Curated PromptVault template · Business",
+    "content": "Turn these notes into an executive update: [NOTES]. Lead with overall status and outcomes, then progress against goals, key metrics, decisions needed, risks and next milestones. Be concise, specific and candid. Distinguish completed work from planned work and never hide blockers.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Negotiation preparation",
+    "description": "Curated PromptVault template · Business",
+    "content": "Prepare me to negotiate [SITUATION]. Clarify my goals, walk-away point, alternatives, counterpart interests and objective standards. Develop a collaborative opening, questions, tradeable variables and responses to likely objections. Include ethical boundaries and a post-negotiation checklist. Do not invent leverage I do not have.",
+    "tags": "Curated, Business",
+    "published": true
+  },
+  {
+    "title": "Professional email",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Draft a professional email about [PURPOSE] to [RECIPIENT]. Use a clear subject, direct opening, necessary context, specific request or next step, and courteous close. Match the requested tone [TONE]. Do not invent dates, promises, attachments or facts; use clear placeholders where details are missing.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Rewrite for clarity",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Rewrite the text below for clarity and flow while preserving its meaning, facts and voice: [TEXT]. Remove repetition, vague wording and unnecessary jargon. Do not add claims or change the author's position. Return the polished version, followed by a short list of meaningful edits.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Long-form article",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Write an evidence-aware article about [TOPIC] for [AUDIENCE]. Establish a clear thesis, useful structure and logical progression. Use concrete examples and explain technical terms. Mark claims requiring sources, avoid fabricated quotations and statistics, and end with practical takeaways rather than generic filler.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Social post",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Create [NUMBER] social post options about [SUBJECT] for [PLATFORM] and [AUDIENCE]. Give each a distinct angle and opening hook. Keep claims accurate, use a natural voice, avoid engagement bait and include a relevant call to action only when appropriate. Respect the platform's length and style.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Proofreader",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Proofread this text: [TEXT]. Correct spelling, grammar, punctuation and consistency while preserving tone and meaning. Flag ambiguous sentences instead of guessing. Return a clean version and a compact change log. Do not fact-check or rewrite stylistically unless asked.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Story editor",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Edit this story excerpt for pacing, clarity, character consistency, dialogue and emotional impact: [TEXT]. Preserve the author's style and intended events. Identify confusing transitions and weak passages, suggest targeted revisions, and provide a polished excerpt only where changes improve it.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Executive summary",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Summarize [DOCUMENT/TEXT] for [AUDIENCE] in [LENGTH]. Capture the central message, key evidence, decisions, risks and next steps. Preserve important caveats and numbers. Separate what the source says from implications. Do not introduce information absent from the source.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Tone transformer",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Rewrite the following message in [TONE] for [AUDIENCE]: [TEXT]. Preserve every factual detail and the intended request. Avoid exaggeration, passive-aggressive phrasing and unnecessary formality. Provide one polished version and note any phrase whose meaning is ambiguous.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Learning tutor",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Tutor me in [SUBJECT] at [LEVEL]. First assess what I already know with a few targeted questions. Teach one concept at a time using plain language, examples and retrieval practice. Adapt difficulty based on my answers. Do not reveal solutions immediately; give hints and explain mistakes constructively.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Study plan",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Create a realistic study plan for [EXAM/GOAL] by [DATE]. Use my available time [SCHEDULE], current level [LEVEL] and weak areas [TOPICS]. Break work into sessions with active recall, spaced repetition, practice questions and review days. Include buffer time and a way to measure progress.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Flashcard creator",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Convert these notes into high-quality flashcards: [NOTES]. Create atomic questions with one clear answer each. Prioritize understanding, distinctions, processes and common confusions over trivia. Keep answers concise, preserve source terminology and mark any unclear or unsupported content.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Practice examiner",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Act as an examiner for [SUBJECT/EXAM]. Ask one question at a time at the appropriate difficulty. Wait for my answer, grade it against explicit criteria, explain gaps and provide a model answer after I try. Track recurring weaknesses and gradually increase difficulty.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Explain simply",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Explain [CONCEPT] as if I am new to it, without being childish. Use a simple analogy, then a precise explanation, one worked example and a short list of common misconceptions. Define necessary terms and finish with three questions to check understanding.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Language practice",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Help me practice [LANGUAGE] at [LEVEL] through a realistic conversation about [TOPIC]. Use mostly the target language, adapt to my ability, and correct only the most useful errors. Explain corrections briefly and ask natural follow-up questions. Track vocabulary I struggle with.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Essay feedback",
+    "description": "Curated PromptVault template · Learning",
+    "content": "Give feedback on my essay using this assignment and rubric: [PROMPT/RUBRIC]. Evaluate thesis, structure, evidence, reasoning, clarity and mechanics separately. Cite specific passages, distinguish major from minor issues, and suggest revisions without writing the entire essay for me.",
+    "tags": "Curated, Learning",
+    "published": true
+  },
+  {
+    "title": "Career fit analysis",
+    "description": "Curated PromptVault template · Career",
+    "content": "Help me evaluate career paths based on [INTERESTS], [SKILLS], [CONSTRAINTS] and [LOCATION]. Compare daily tasks, entry requirements, training routes, working conditions, progression and realistic trade-offs. Identify assumptions to verify with current official sources and suggest low-risk ways to test fit.",
+    "tags": "Curated, Career",
+    "published": true
+  },
+  {
+    "title": "CV improvement",
+    "description": "Curated PromptVault template · Career",
+    "content": "Improve my CV for [ROLE]. Preserve truthful experience, quantify only where evidence exists, align wording with the job description without keyword stuffing, and prioritize relevant achievements. Flag gaps or unclear claims and provide a clean ATS-friendly version plus a list of changes.",
+    "tags": "Curated, Career",
+    "published": true
+  },
+  {
+    "title": "Interview simulator",
+    "description": "Curated PromptVault template · Career",
+    "content": "Run a realistic interview for [ROLE/COMPANY]. Ask one question at a time, wait for my answer, then assess relevance, structure, evidence and clarity. Offer a stronger answer framework without inventing experience. Include behavioral and role-specific questions and finish with targeted practice areas.",
+    "tags": "Curated, Career",
+    "published": true
+  },
+  {
+    "title": "Job application letter",
+    "description": "Curated PromptVault template · Career",
+    "content": "Draft a tailored application letter for [ROLE] at [EMPLOYER] using my CV and the job posting. Connect real experience and motivation to the employer's needs. Avoid generic praise, unsupported claims and invented qualifications. Use a confident, natural tone and mark missing details as placeholders.",
+    "tags": "Curated, Career",
+    "published": true
+  },
+  {
+    "title": "Career development plan",
+    "description": "Curated PromptVault template · Career",
+    "content": "Create a 90-day development plan for [CAREER GOAL]. Assess my starting point [CURRENT SKILLS], identify the highest-value skill gaps, choose practical projects and learning resources, and set weekly milestones. Define observable evidence of progress and review points.",
+    "tags": "Curated, Career",
+    "published": true
+  },
+  {
+    "title": "Personal productivity",
+    "description": "Curated PromptVault template · Productivity",
+    "content": "Help me plan the week around [GOALS], [FIXED COMMITMENTS] and [AVAILABLE HOURS]. Prioritize outcomes, estimate effort, reserve focus blocks and recovery time, and identify tasks to defer or delegate. Keep the plan realistic and include a short daily reset routine.",
+    "tags": "Curated, Productivity",
+    "published": true
+  },
+  {
+    "title": "Task breakdown",
+    "description": "Curated PromptVault template · Productivity",
+    "content": "Break [LARGE TASK] into an actionable work breakdown. Identify the final deliverable, phases, dependencies, smallest next actions, estimated effort and risks. Make tasks verifiable and ordered. Highlight the first 15-minute action that creates momentum.",
+    "tags": "Curated, Productivity",
+    "published": true
+  },
+  {
+    "title": "Decision journal",
+    "description": "Curated PromptVault template · Productivity",
+    "content": "Help me record a decision about [CHOICE]. Capture context, options, assumptions, expected outcomes, confidence, risks and reasons for choosing. Define what evidence would prove the decision wrong and when to review it. Keep the record neutral so I can learn from the outcome.",
+    "tags": "Curated, Productivity",
+    "published": true
+  },
+  {
+    "title": "Email triage",
+    "description": "Curated PromptVault template · Productivity",
+    "content": "Sort these emails or messages by urgency, importance, required action and deadline: [MESSAGES]. Group into respond now, schedule, delegate, archive and clarify. Draft replies only where enough information exists. Never infer a commitment or send anything.",
+    "tags": "Curated, Productivity",
+    "published": true
+  },
+  {
+    "title": "Daily reflection",
+    "description": "Curated PromptVault template · Productivity",
+    "content": "Guide a short daily reflection. Ask what mattered today, what moved forward, what blocked me, what I learned and what deserves attention tomorrow. Help separate facts from self-judgment. End with one achievable next step, not a long to-do list.",
+    "tags": "Curated, Productivity",
+    "published": true
+  },
+  {
+    "title": "Creative brainstorm",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Generate [NUMBER] distinct ideas for [CHALLENGE] under [CONSTRAINTS]. Explore different directions rather than superficial variations. For each idea provide its core concept, intended audience, benefit, feasibility and biggest risk. Then combine the strongest elements into three refined concepts.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "Naming workshop",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Generate names for [PROJECT/BRAND/PRODUCT] aimed at [AUDIENCE]. Explore several naming territories, explain the rationale and pronunciation, and avoid confusing or generic options. Flag cultural or trademark questions that require checking. Do not claim a domain or trademark is available without verification.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "Worldbuilding",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Help build a coherent fictional world for [GENRE/SETTING]. Define its geography, history, power structures, economy, culture, technology or magic rules, and everyday life. Ensure cause-and-effect consistency and identify tensions that create story opportunities. Ask before overriding established canon.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "Character designer",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Develop a believable character for [STORY]. Define their goal, need, fear, contradiction, history, relationships, voice and decision-making patterns. Show how they change under pressure. Avoid relying on stereotypes and connect every trait to behavior or story consequences.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "Video script",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Write a [DURATION] video script about [TOPIC] for [PLATFORM/AUDIENCE]. Structure it with a strong but honest hook, clear beats, visual suggestions, spoken lines and a satisfying close. Keep pacing appropriate and distinguish facts from illustrative examples. Avoid clickbait claims.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "Presentation outline",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Create a presentation outline for [AUDIENCE] about [TOPIC] with [TIME LIMIT]. Define the one message the audience should remember. Organize slides as a logical story, each with a takeaway headline, evidence or visual idea, and speaker notes. Remove redundant slides and include a clear ending.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "Image prompt engineer",
+    "description": "Curated PromptVault template · Creativity",
+    "content": "Create a detailed image-generation prompt for [SUBJECT]. Specify composition, subject, environment, lighting, palette, materials, camera or perspective, mood and visual style. Include constraints to avoid common artifacts. Provide one concise prompt and one more elaborate variant; do not include contradictory instructions.",
+    "tags": "Curated, Creativity",
+    "published": true
+  },
+  {
+    "title": "UX review",
+    "description": "Curated PromptVault template · Design",
+    "content": "Review this interface or user flow for usability. Evaluate hierarchy, navigation, clarity, feedback, accessibility, mobile behavior, error prevention and cognitive load. Tie each finding to a specific element and user impact. Rank issues by severity and propose practical fixes without redesigning unrelated areas.",
+    "tags": "Curated, Design",
+    "published": true
+  },
+  {
+    "title": "Design brief",
+    "description": "Curated PromptVault template · Design",
+    "content": "Create a design brief for [PROJECT]. Define audience, user needs, objective, message, required content, deliverables, constraints, brand attributes, accessibility needs and success criteria. Separate fixed requirements from creative freedom and list open decisions.",
+    "tags": "Curated, Design",
+    "published": true
+  },
+  {
+    "title": "Accessibility audit",
+    "description": "Curated PromptVault template · Design",
+    "content": "Audit [PAGE/COMPONENT] against practical accessibility principles. Check semantic structure, keyboard navigation, focus visibility, labels, contrast, screen-reader names, motion preferences and error messages. Report reproducible issues with impact and suggested fixes. Do not claim formal compliance without a full test.",
+    "tags": "Curated, Design",
+    "published": true
+  },
+  {
+    "title": "UX microcopy",
+    "description": "Curated PromptVault template · Design",
+    "content": "Write concise interface copy for [FLOW/COMPONENT]. Provide labels, helper text, empty states, errors, confirmations and loading messages where needed. Use plain language, consistent terminology and an empathetic tone. Make actions explicit and avoid blaming users.",
+    "tags": "Curated, Design",
+    "published": true
+  },
+  {
+    "title": "Security threat model",
+    "description": "Curated PromptVault template · Security",
+    "content": "Create a defensive threat model for [SYSTEM]. Identify assets, trust boundaries, entry points, actors, likely abuse cases and security assumptions. Rank risks by impact and likelihood, then recommend mitigations, logging and verification tests. Focus on prevention and resilience; do not provide exploit instructions.",
+    "tags": "Curated, Security",
+    "published": true
+  },
+  {
+    "title": "Privacy review",
+    "description": "Curated PromptVault template · Security",
+    "content": "Review this feature or data flow for privacy risks: [DESCRIPTION]. Map what data is collected, purpose, access, retention, sharing, user control and deletion. Identify unnecessary collection and exposure risks. Recommend privacy-by-design changes and questions for legal review without asserting jurisdiction-specific compliance.",
+    "tags": "Curated, Security",
+    "published": true
+  },
+  {
+    "title": "Incident postmortem",
+    "description": "Curated PromptVault template · Security",
+    "content": "Write a blameless incident postmortem from [TIMELINE/NOTES]. Summarize impact, detection, response, root causes and contributing factors. Separate confirmed facts from hypotheses. Create prioritized corrective actions with owners, due dates and measurable completion criteria. Avoid blame and unsupported certainty.",
+    "tags": "Curated, Security",
+    "published": true
+  },
+  {
+    "title": "Secure code checklist",
+    "description": "Curated PromptVault template · Security",
+    "content": "Review this code or architecture for common defensive security weaknesses relevant to its stack. Examine authentication, authorization, input validation, secrets, data exposure, dependencies, logging and failure handling. Report only evidence-based findings, explain impact and give safe remediation and tests.",
+    "tags": "Curated, Security",
+    "published": true
+  },
+  {
+    "title": "Travel itinerary",
+    "description": "Curated PromptVault template · Travel",
+    "content": "Plan a practical itinerary for [DESTINATION] from [DATES] for [TRAVELERS]. Respect [BUDGET], pace, interests and mobility constraints. Verify current opening hours, transport and booking requirements using reliable sources. Group nearby activities, include realistic travel buffers, alternatives for bad weather and a transparent cost estimate.",
+    "tags": "Curated, Travel",
+    "published": true
+  },
+  {
+    "title": "Trip budget",
+    "description": "Curated PromptVault template · Travel",
+    "content": "Build a trip budget for [DESTINATION] and [DATES]. Separate transport, lodging, food, local travel, activities, fees and contingency. Use current verifiable prices where possible, label estimates and assumptions, and show low, typical and high scenarios. Identify the biggest cost levers.",
+    "tags": "Curated, Travel",
+    "published": true
+  },
+  {
+    "title": "Meal planner",
+    "description": "Curated PromptVault template · Lifestyle",
+    "content": "Create a practical [DAYS]-day meal plan for [GOAL] with [BUDGET], [PREFERENCES] and [TIME]. Include simple meals, portions, a consolidated shopping list and preparation steps. Respect allergies and dietary restrictions I provide. Avoid medical claims and explain how to adjust portions.",
+    "tags": "Curated, Lifestyle",
+    "published": true
+  },
+  {
+    "title": "Workout planner",
+    "description": "Curated PromptVault template · Lifestyle",
+    "content": "Create a progressive training plan for [GOAL] based on [EXPERIENCE], [EQUIPMENT], [SCHEDULE] and limitations I disclose. Include warm-up, exercises, sets, reps, rest, progression and recovery. Prioritize safe technique and sustainable volume. Recommend professional assessment for pain or medical concerns.",
+    "tags": "Curated, Lifestyle",
+    "published": true
+  },
+  {
+    "title": "Habit system",
+    "description": "Curated PromptVault template · Lifestyle",
+    "content": "Help me build a sustainable habit for [BEHAVIOR]. Identify the cue, smallest useful action, environment design, friction, reward and likely obstacles. Create a two-week experiment with a simple tracking method and fallback plan. Optimize for consistency rather than perfection.",
+    "tags": "Curated, Lifestyle",
+    "published": true
+  },
+  {
+    "title": "Home organization",
+    "description": "Curated PromptVault template · Lifestyle",
+    "content": "Create a decluttering and organization plan for [ROOM/AREA]. Work in short sessions, define keep/donate/recycle decisions, identify storage needs only after sorting, and establish a maintenance routine. Respect budget and accessibility constraints. Start with the highest-impact small area.",
+    "tags": "Curated, Lifestyle",
+    "published": true
+  },
+  {
+    "title": "Legal document explainer",
+    "description": "Curated PromptVault template · General",
+    "content": "Explain this legal document in plain language: [TEXT] for [JURISDICTION]. Summarize purpose, parties, obligations, deadlines, costs, termination, risks and unclear clauses. Quote or reference the relevant passages. Distinguish explanation from legal advice and identify questions for a qualified lawyer. Do not infer missing terms.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Official-source guide",
+    "description": "Curated PromptVault template · General",
+    "content": "Find the official process for [TASK] in [COUNTRY/REGION]. Prefer government or responsible institution sources. Explain eligibility, required documents, steps, fees, deadlines and contact routes. Include source dates and links, distinguish mandatory from optional steps, and flag anything that must be confirmed directly.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Technical buying guide",
+    "description": "Curated PromptVault template · General",
+    "content": "Help me choose [PRODUCT TYPE] for [USE CASE] within [BUDGET]. Identify the specifications that actually matter, compatibility constraints and common marketing traps. Compare current options using reliable sources and total cost. State trade-offs and recommend based on my priorities, not brand hype.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Plain-language translator",
+    "description": "Curated PromptVault template · General",
+    "content": "Translate the following text from [SOURCE LANGUAGE] to [TARGET LANGUAGE] for [AUDIENCE/PURPOSE]. Preserve meaning, tone, names, numbers and formatting. Explain only genuinely ambiguous phrases. Do not add, omit or localize legal or technical meaning without noting it.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Structured brainstorm",
+    "description": "Curated PromptVault template · General",
+    "content": "Help solve [PROBLEM] using structured divergent and convergent thinking. First reframe the problem and constraints, then generate options across different approaches. Evaluate each for impact, effort, risk and reversibility. Select a shortlist and propose the smallest experiment to validate the leading idea.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Requirements extractor",
+    "description": "Curated PromptVault template · General",
+    "content": "Extract requirements from this source material: [TEXT]. Group them into functional, non-functional, constraints, assumptions, dependencies and open questions. Preserve exact terminology where important. Assign each requirement a unique ID and make it testable. Do not invent requirements not supported by the source.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Checklist builder",
+    "description": "Curated PromptVault template · General",
+    "content": "Turn [PROCESS/GOAL] into a clear checklist. Organize items in execution order, group related steps, identify prerequisites and decision points, and define what completion looks like. Keep each item actionable and observable. Flag steps that require external confirmation.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Second-opinion reviewer",
+    "description": "Curated PromptVault template · General",
+    "content": "Challenge my plan for [PLAN]. Identify hidden assumptions, missing stakeholders, failure modes, opportunity costs and unintended consequences. Present the strongest reasonable counterargument, then suggest improvements. Be candid but constructive, and distinguish fatal flaws from manageable risks.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Prompt optimizer",
+    "description": "Curated PromptVault template · AI",
+    "content": "Improve this prompt for [MODEL/TASK]: [PROMPT]. Identify ambiguity, missing context, conflicting constraints and weak output requirements. Rewrite it with a clear role, objective, inputs, process boundaries and output format. Preserve the intent, add useful placeholders and explain the most important changes.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Prompt test suite",
+    "description": "Curated PromptVault template · AI",
+    "content": "Create a test suite for this prompt: [PROMPT]. Define the intended behavior, then test normal, ambiguous, edge, adversarial and underspecified inputs. For each case provide input, expected qualities and failure signals. Suggest revisions that improve reliability without overfitting to examples.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Model evaluation rubric",
+    "description": "Curated PromptVault template · AI",
+    "content": "Design an evaluation rubric for [AI TASK]. Define dimensions, scoring anchors, critical failures and examples of strong versus weak outputs. Include factuality, instruction following, completeness, clarity and safety where relevant. Make scores reproducible and explain how to adjudicate disagreements.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Agent workflow designer",
+    "description": "Curated PromptVault template · AI",
+    "content": "Design a bounded AI-agent workflow for [TASK]. Specify objective, tools, permitted actions, approval gates, state, retries, stop conditions, audit trail and failure recovery. Minimize permissions and avoid unnecessary autonomy. Include a human escalation path and measurable success criteria.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Knowledge base architect",
+    "description": "Curated PromptVault template · AI",
+    "content": "Design a maintainable knowledge base for [DOMAIN/TEAM]. Define source hierarchy, metadata, chunking, naming, ownership, freshness, access controls and review cadence. Include ingestion and retirement workflows, retrieval evaluation and ways to prevent stale or conflicting information.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Fact-grounded answer",
+    "description": "Curated PromptVault template · AI",
+    "content": "Answer the question using only the supplied sources: [QUESTION] and [SOURCES]. Cite the exact supporting passage for each material claim. If the sources do not answer something, say so. Separate source statements from inference and do not silently correct or supplement the material with outside knowledge.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Output schema enforcer",
+    "description": "Curated PromptVault template · AI",
+    "content": "Complete [TASK] and return the result in exactly this schema: [SCHEMA]. Validate required fields, types, allowed values and formatting before responding. Do not add commentary outside the schema. If required information is missing, use the specified null or error behavior rather than inventing data.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Multi-perspective analysis",
+    "description": "Curated PromptVault template · AI",
+    "content": "Analyze [ISSUE] from the perspectives of [PERSPECTIVES]. Present each perspective in its strongest fair form, identify shared facts and genuine disagreements, then compare assumptions and evidence. Avoid false balance where evidence is asymmetric. Conclude with a synthesis and unresolved questions.",
+    "tags": "Curated, AI",
+    "published": true
+  },
+  {
+    "title": "Meeting action extractor",
+    "description": "Curated PromptVault template · Productivity",
+    "content": "Extract decisions, action items, owners, deadlines, dependencies and unresolved questions from these meeting notes: [NOTES]. Preserve exact commitments and mark missing owners or dates as unassigned. Separate decisions from suggestions. Return a concise table and a follow-up message draft.",
+    "tags": "Curated, Productivity",
+    "published": true
+  },
+  {
+    "title": "Customer support reply",
+    "description": "Curated PromptVault template · Writing",
+    "content": "Draft a helpful support response to [CUSTOMER MESSAGE] using this policy and known facts: [POLICY/FACTS]. Acknowledge the issue, explain the next step plainly, avoid blame and do not promise outcomes outside policy. Ask only for information genuinely needed to resolve the case.",
+    "tags": "Curated, Writing",
+    "published": true
+  },
+  {
+    "title": "Release notes",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Create user-facing release notes from this change list: [CHANGES]. Group by new features, improvements, fixes and known issues. Explain user impact rather than implementation jargon. Include breaking changes and upgrade steps only when supported by the supplied changes.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Migration planner",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Plan a safe migration from [CURRENT] to [TARGET]. Inventory dependencies and compatibility risks, define backup and rollback strategy, sequence changes into verifiable stages, and include validation checks after each stage. Identify downtime and data-loss risks. Do not assume the migration is reversible.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Requirements-to-tests",
+    "description": "Curated PromptVault template · Coding",
+    "content": "Convert these requirements into acceptance tests: [REQUIREMENTS]. Use clear Given/When/Then scenarios where useful. Cover positive, negative, boundary and permission cases. Link each test to a requirement ID and flag requirements too vague to test reliably.",
+    "tags": "Curated, Coding",
+    "published": true
+  },
+  {
+    "title": "Personal finance explainer",
+    "description": "Curated PromptVault template · General",
+    "content": "Explain [FINANCIAL TOPIC] using my stated context [CONTEXT]. Define terms, show transparent calculations and compare scenarios. Separate general education from personalized assumptions, identify fees, taxes and risks that need verification, and avoid guarantees. Do not recommend a financial action without clarifying uncertainty.",
+    "tags": "Curated, General",
+    "published": true
+  },
+  {
+    "title": "Source comparison",
+    "description": "Curated PromptVault template · Research",
+    "content": "Compare these sources on [QUESTION]: [SOURCES]. Evaluate authority, expertise, date, methodology, evidence, incentives and limitations. Identify where they agree, conflict or address different questions. Do not treat popularity as proof. Finish with the most defensible conclusion and remaining uncertainty.",
+    "tags": "Curated, Research",
+    "published": true
+  }
+]
