@@ -371,7 +371,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
 <section id="pv-shared" aria-label="Community prompts">
  <div class="pv-wrap">
   <div class="row"><h1 style="margin:12px 0;flex:1">Community prompts</h1><button id="pv-close">Back to my vault</button></div>
-  <p class="m">Everyone can publish prompts here without an account. Submissions are public immediately. Only the administrator can edit or delete shared prompts.</p>
+  <p class="m">Anyone can submit prompts without an account. New submissions are reviewed by the administrator before publication.</p>
   <div id="pv-auth" class="row"></div>
   <div id="pv-editor" hidden>
    <h3 id="pv-form-title">Publish a prompt</h3>
@@ -510,11 +510,11 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   if(editing&&!admin()){status('Only the administrator can edit shared prompts.');return;}
   const title=$id('pv-title').value.trim(),content=$id('pv-content').value.trim();
   if(!title||!content){status('Title and prompt are required.');return;}
-  const payload={title,description:$id('pv-desc').value.trim(),content,tags:$id('pv-tags').value.trim(),published:$id('pv-published').checked,updated_at:new Date().toISOString()};
+  const payload={title,description:$id('pv-desc').value.trim(),content,tags:$id('pv-tags').value.trim(),published:admin()?$id('pv-published').checked:false,updated_at:new Date().toISOString()};
   if(!editing)payload.published=true;
   const result=editing?await client.from('prompts').update(payload).eq('id',editing):await client.from('prompts').insert(payload);
   if(result.error){status('Save failed: '+result.error.message);return;}
-  clearForm();await load();
+  clearForm();await load();if(!admin())status('Submission received. It will appear publicly after administrator review.');
  });
  $id('pv-items').addEventListener('click',async e=>{
   const report=e.target.closest('[data-pv-report]');if(report){const id=report.dataset.pvReport;if(localStorage.getItem('pv_reported_'+id)){status('You have already reported this prompt from this browser.');return;}const reason=prompt('Why are you reporting this prompt? (Spam, harmful content, copyright, or other)');if(!reason||!reason.trim())return;const detail=reason.trim().slice(0,300);const {error}=await client.from('prompt_reports').insert({prompt_id:id,reason:detail});if(error){status('Report could not be sent: '+error.message);return;}localStorage.setItem('pv_reported_'+id,'1');status('Thank you. Your report was sent to the administrator.');return;}
