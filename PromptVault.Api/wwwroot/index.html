@@ -390,6 +390,30 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   $id('pv-logout')?.addEventListener('click',async()=>{await client.auth.signOut();await authUI();await load();});
   $id('pv-new')?.addEventListener('click',()=>form(null));
   $id('pv-publish-local')?.addEventListener('click',publishLocalPrompts);
+  $id('pv-import-curated')?.addEventListener('click',importCuratedPrompts);
+ }
+ async function importCuratedPrompts(){
+  if(!admin()){status('Administrator sign-in required.');return;}
+  if(!confirm('Import 100 curated prompts into the public community library? Existing prompts will be skipped.'))return;
+  status('Loading curated prompt pack…');
+  let pack;
+  try{const response=await fetch('./data/curated-prompts.json',{cache:'no-store'});if(!response.ok)throw new Error('HTTP '+response.status);pack=await response.json();if(!Array.isArray(pack))throw new Error('Invalid prompt pack');}
+  catch(error){status('Could not load prompt pack: '+error.message);return;}
+  const {data:existing,error:readError}=await client.from('prompts').select('title,content');
+  if(readError){status('Could not check existing prompts: '+readError.message);return;}
+  const key=p=>String(p.title||'').trim().toLowerCase()+'\\n'+String(p.content||'').trim();
+  const known=new Set((existing||[]).map(key));
+  const fresh=pack.filter(p=>p&&p.title&&p.content&&!known.has(key(p)));
+  if(!fresh.length){status('All curated prompts are already in the community library.');return;}
+  let added=0,failed=0;
+  for(let i=0;i<fresh.length;i+=20){
+   const batch=fresh.slice(i,i+20).map(p=>({title:String(p.title).slice(0,200),description:String(p.description||'').slice(0,500),content:String(p.content),tags:String(p.tags||'Curated').slice(0,500),published:true,updated_at:new Date().toISOString()}));
+   const {error}=await client.from('prompts').insert(batch);
+   if(error){failed+=batch.length;status('Import progress: '+added+' added, '+failed+' failed. '+error.message);}
+   else added+=batch.length;
+  }
+  await load();
+  status('Curated import complete: '+added+' added, '+(pack.length-fresh.length)+' duplicates skipped, '+failed+' failed.');
  }
  function confirmDeletePrompt(title){
   return new Promise(resolve=>{
