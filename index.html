@@ -179,6 +179,24 @@ a.p{background:linear-gradient(135deg,#2c7652,#20583e)!important;border:1px soli
  #list article:hover,#pv-shared article:hover{box-shadow:0 14px 28px rgba(0,0,0,.2)}
 }
 </style>
+
+<style id="pv-changelog-styles">
+#pv-changelog{grid-column:1/-1;width:100%;max-width:1080px;min-width:0;margin:34px auto 20px;padding:0 16px 10px;color:var(--ink)}
+#pv-changelog .pv-changelog-head{margin-bottom:18px}
+#pv-changelog .pv-changelog-kicker{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.16em;color:#e7c779}
+#pv-changelog h2{font:700 clamp(28px,4vw,42px)/1.1 'Bricolage Grotesque',system-ui,sans-serif;margin:8px 0}
+#pv-changelog .pv-changelog-head p,#pv-changelog .pv-changelog-foot{color:var(--mute)}
+#pv-changelog .pv-release{background:linear-gradient(145deg,rgba(32,64,47,.92),var(--panel) 65%);border:1px solid var(--edge);border-left:3px solid #d7ad55;border-radius:14px;padding:18px;margin:12px 0;box-shadow:0 8px 22px rgba(0,0,0,.1)}
+#pv-changelog .pv-release-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mute);font:11px 'IBM Plex Mono',monospace}
+#pv-changelog .pv-version{color:#e7c779;font-weight:700;font-size:13px}
+#pv-changelog .pv-release-label{margin-left:auto;border:1px solid #53735b;border-radius:999px;padding:4px 8px;color:#e7c779}
+#pv-changelog h3{margin:12px 0 8px;font-size:19px}
+#pv-changelog ul{margin:8px 0 0;padding-left:20px}
+#pv-changelog li{margin:7px 0;line-height:1.55}
+#pv-changelog .pv-changelog-foot{font-size:12px;margin-top:16px}
+@media(max-width:700px){#pv-changelog{padding:0 12px}#pv-changelog .pv-release{padding:14px}#pv-changelog .pv-release-label{margin-left:0}}
+</style>
+
 </head>
 <body>
 <div id="app">
@@ -192,6 +210,66 @@ a.p{background:linear-gradient(135deg,#2c7652,#20583e)!important;border:1px soli
 <div class="row"><select id="tag" aria-label="Filter by tag"></select><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Alphabetical</option><option value="used">Recently used</option><option value="most">Most used</option></select><button data-a="layout">Grid or list</button></div>
 <div id="list"></div>
 </main>
+
+<section id="pv-changelog" aria-labelledby="pv-changelog-title">
+ <div class="pv-changelog-head">
+  <span class="pv-changelog-kicker">PRODUCT UPDATES · 2026</span>
+  <h2 id="pv-changelog-title">Changelog &amp; Patch Notes</h2>
+  <p>Alle wichtigen Neuerungen, Verbesserungen und Fehlerbehebungen von PromptVault auf einen Blick.</p>
+ </div>
+ <article class="pv-release">
+  <div class="pv-release-top"><span class="pv-version">v1.6</span><time datetime="2026-12-24">24. Dezember 2026</time><span class="pv-release-label">Latest update</span></div>
+  <h3>Community, Stabilität &amp; Feiertags-Update</h3>
+  <ul>
+   <li><strong>67 neue Multi-Phase-Prompts:</strong> strukturierte Workflows mit fünf klaren Phasen für KI, Programmierung, Schreiben, Bild- und Videogenerierung, Business und Produktivität.</li>
+   <li><strong>Öffentliche Prompt-Bibliothek:</strong> Die neuen Prompts wurden in die gemeinsame Community-Bibliothek übernommen und sind für alle Besucher sichtbar.</li>
+   <li><strong>Doppelte Einträge bereinigt:</strong> Die zusätzlichen lokalen Starter-Kopien wurden entfernt, damit die öffentlichen Community-Prompts nicht doppelt in der eigenen Bibliothek auftauchen.</li>
+   <li><strong>Website-Visit-Counter:</strong> Ein Besucherzähler zeigt die registrierten Browser-Sitzungen an. Mehrere Besuche oder neue Sitzungen desselben Nutzers können mehrfach zählen.</li>
+   <li><strong>Weihnachts-Design:</strong> Neues festliches Farbschema mit Tannengrün, Gold- und Rotakzenten, angepassten Karten und winterlichen Details.</li>
+  </ul>
+ </article>
+ <article class="pv-release">
+  <div class="pv-release-top"><span class="pv-version">v1.5</span><time datetime="2026-12-23">23. Dezember 2026</time></div>
+  <h3>Dashboard &amp; tägliche Inspiration</h3>
+  <ul>
+   <li><strong>Prompt of the Day:</strong> Täglich wechselnder Prompt als Inspiration direkt im Dashboard.</li>
+   <li><strong>Gemeinsame Tagesauswahl:</strong> Die Auswahl ist für alle Besucher am selben UTC-Kalendertag gleich.</li>
+   <li><strong>Direkte Nutzung:</strong> Der Tages-Prompt lässt sich über den Aktionsbutton im gewohnten Prompt-Ablauf verwenden.</li>
+  </ul>
+ </article>
+ <article class="pv-release">
+  <div class="pv-release-top"><span class="pv-version">v1.4</span><time datetime="2026-12-22">22. Dezember 2026</time></div>
+  <h3>Account &amp; Community-Verbesserungen</h3>
+  <ul>
+   <li><strong>Supabase-Login:</strong> Anmeldung mit E-Mail-Adresse und Passwort.</li>
+   <li><strong>Admin-Alias:</strong> Anmeldung des Administrators auch über den eingerichteten Alias.</li>
+   <li><strong>Passwort-Wiederherstellung:</strong> Unterstützung für den E-Mail-Reset und das Setzen eines neuen Passworts.</li>
+   <li><strong>Validierungsfix:</strong> Fehler in der Eingabeprüfung der Anmeldung behoben.</li>
+   <li><strong>Community-Prompts:</strong> Öffentliche Prompts laden, durchsuchen und kopieren; Meldungen und Admin-Verwaltung sind integriert.</li>
+  </ul>
+ </article>
+ <article class="pv-release">
+  <div class="pv-release-top"><span class="pv-version">v1.3</span><time datetime="2026-12-21">21. Dezember 2026</time></div>
+  <h3>Kontakt, Rechtliches &amp; Responsive Fixes</h3>
+  <ul>
+   <li><strong>Kontaktformular:</strong> Nachrichten können direkt über die Website übermittelt werden.</li>
+   <li><strong>Impressum &amp; Datenschutz:</strong> Rechtliche Informationsbereiche ergänzt.</li>
+   <li><strong>Mobile Layout-Fixes:</strong> Community- und Prompt-Karten für schmale Bildschirme verbessert.</li>
+   <li><strong>Bedienbarkeit:</strong> Fokus-Stile und reduzierte Animationen für bessere Zugänglichkeit ergänzt.</li>
+  </ul>
+ </article>
+ <article class="pv-release">
+  <div class="pv-release-top"><span class="pv-version">v1.0</span><time datetime="2026-12-21">21. Dezember 2026</time></div>
+  <h3>PromptVault — Initialer Web-Launch</h3>
+  <ul>
+   <li>Prompt-Bibliothek mit Erstellen, Bearbeiten, Suchen und Sortieren.</li>
+   <li>Kategorien, Tags, Sammlungen und Favoriten für die persönliche Organisation.</li>
+   <li>Lokale Speicherung persönlicher Inhalte im Browser.</li>
+   <li>Community-Bereich für das Entdecken und Teilen von Prompts.</li>
+  </ul>
+ </article>
+ <p class="pv-changelog-foot">Hinweis: Diese Übersicht fasst die wichtigsten veröffentlichten Änderungen zusammen. Kleinere interne Anpassungen sind möglicherweise nicht einzeln aufgeführt.</p>
+</section>
 
 <section id="pv-contact-area" aria-label="Contact and legal information">
   <div class="pv-legal-card">
