@@ -78,3 +78,26 @@ $$;
 
 revoke all on function public.get_registered_user_count() from public;
 grant execute on function public.get_registered_user_count() to anon, authenticated;
+
+
+-- Community reports: visitors can submit reports; only the administrator can read them.
+create table if not exists public.prompt_reports (
+  id uuid primary key default gen_random_uuid(),
+  prompt_id uuid not null references public.prompts(id) on delete cascade,
+  reason text not null check (char_length(trim(reason)) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+alter table public.prompt_reports enable row level security;
+drop policy if exists "Anyone can submit prompt reports" on public.prompt_reports;
+create policy "Anyone can submit prompt reports"
+on public.prompt_reports for insert to anon, authenticated
+with check (char_length(trim(reason)) between 1 and 300);
+drop policy if exists "Only admin can read prompt reports" on public.prompt_reports;
+create policy "Only admin can read prompt reports"
+on public.prompt_reports for select to authenticated
+using ((auth.jwt() ->> 'email') = 'lestadgrabowski120@gmail.com');
+revoke all on public.prompt_reports from public;
+grant insert on public.prompt_reports to anon, authenticated;
+grant select on public.prompt_reports to authenticated;
+create index if not exists prompt_reports_prompt_created_idx
+on public.prompt_reports (prompt_id, created_at desc);
