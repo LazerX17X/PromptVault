@@ -103,6 +103,82 @@ article:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--edge))}
 .pv-daily{grid-column:1/-1;margin:8px 0 22px;padding:clamp(18px,3vw,28px);border:1px solid color-mix(in srgb,var(--acc) 55%,var(--edge));border-left:4px solid var(--acc);border-radius:var(--pv-radius,14px);background:linear-gradient(125deg,color-mix(in srgb,var(--acc) 13%,var(--panel)),var(--panel) 70%);box-shadow:var(--pv-shadow,none)}
 .pv-daily-kicker{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.14em;color:var(--acc);margin-bottom:10px}.pv-daily h2{font:700 clamp(23px,3vw,34px)/1.12 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 10px}.pv-daily p{max-width:75ch;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}.pv-daily .row{margin-top:14px}
 </style>
+<style id="pv-christmas-makeover">
+/* PromptVault complete Christmas makeover */
+:root{
+ --bg:#101a17;--panel:#172720;--edge:#315344;--ink:#f7f1df;--mute:#b8c8b9;
+ --acc:#d7ad55;--on:#172018;--pv-holiday-red:#b83d43;--pv-holiday-green:#286b4d;--pv-holiday-gold:#e7c779;
+ color-scheme:dark;
+}
+@media(prefers-color-scheme:light){
+ :root:not([data-theme=dark]){--bg:#edf3ed;--panel:#fffdf5;--edge:#c9d9cc;--ink:#20352a;--mute:#637568;--acc:#9a6720;--on:#fffdf5;color-scheme:light}
+}
+:root[data-theme=light]{--bg:#edf3ed;--panel:#fffdf5;--edge:#c9d9cc;--ink:#20352a;--mute:#637568;--acc:#9a6720;--on:#fffdf5;color-scheme:light}
+body{
+ background-color:var(--bg);
+ background-image:radial-gradient(ellipse at 12% 0%,rgba(38,107,77,.20),transparent 42%),radial-gradient(ellipse at 92% 8%,rgba(184,61,67,.16),transparent 36%),linear-gradient(180deg,rgba(231,199,121,.05),transparent 28%);
+}
+#app{background:transparent}
+nav{background:linear-gradient(180deg,#19372a 0%,#14251e 100%);border-right:1px solid #42644e;box-shadow:8px 0 30px rgba(0,0,0,.12)}
+nav::before{content:'🎄 PromptVault';color:#fff3d4;border-bottom:4px solid #d7ad55;text-shadow:0 2px 14px rgba(231,199,121,.22)}
+nav .v{color:#e8efdf}
+nav .v:hover,nav .v.on{background:rgba(231,199,121,.12);color:#f3d58c;border-inline-start-color:#d7ad55}
+nav hr{border-top-color:#42644e}
+nav p small{color:#b8c8b9}
+main{position:relative}
+#app main:before{content:'✦  MERRY CHRISTMAS · PROMPTVAULT  ✦';display:inline-flex;align-items:center;gap:8px;margin:2px 0 14px;padding:8px 13px;border:1px solid rgba(231,199,121,.55);border-radius:999px;background:rgba(40,107,77,.18);color:#e7c779;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.13em}
+h1{color:var(--ink);text-shadow:0 3px 22px rgba(215,173,85,.12)}
+button,input,select,textarea,dialog{border-color:var(--edge)}
+button{border-radius:10px;background:rgba(255,255,255,.025)}
+button:hover{background:#e7c779;color:#172018;border-color:#e7c779}
+.p,.p:hover{background:linear-gradient(135deg,#2c7652,#20583e)!important;border-color:#d7ad55!important;color:#fff8e7!important;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+input,select,textarea{background:var(--panel);color:var(--ink)}
+#q{border-bottom-color:#d7ad55}
+#list{gap:12px}
+#list article,#pv-shared article,#pv-contact-area .pv-legal-card{
+ background:linear-gradient(145deg,rgba(32,64,47,.92),var(--panel) 58%);
+ border:1px solid #3d624b;border-top:3px solid #b83d43;border-radius:14px;
+ box-shadow:0 10px 24px rgba(0,0,0,.12)
+}
+#list article:nth-child(3n+2){border-top-color:#d7ad55}
+#list article:nth-child(3n){border-top-color:#2d8158}
+#list article:hover,#pv-shared article:hover{border-color:#d7ad55;transform:translateY(-2px)}
+.tiles{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--panel)}
+#list .tile{background:transparent;color:var(--ink);border-inline-end:1px solid var(--edge)}
+.tile b{color:#e7c779}
+h3.w{border-bottom-color:#d7ad55;color:#e7c779}
+.pv-tag{border-color:#53735b;color:#e7c779;background:rgba(40,107,77,.12)}
+.pv-tag:hover{background:#286b4d;color:#fff}
+.pv-daily{
+ border:1px solid rgba(231,199,121,.7);border-left:5px solid #b83d43;
+ background:radial-gradient(ellipse at 100% 0%,rgba(184,61,67,.20),transparent 40%),linear-gradient(130deg,#1d4933,#172720 72%);
+ box-shadow:0 14px 36px rgba(0,0,0,.2);position:relative;overflow:hidden
+}
+.pv-daily:after{content:'❄  ✦  ❄';position:absolute;right:18px;top:14px;color:rgba(231,199,121,.55);font-size:20px;letter-spacing:8px;pointer-events:none}
+.pv-daily-kicker{color:#e7c779}
+.pv-daily h2{color:#fff2cf}
+#pv-contact-area .pv-legal-card{border-top:3px solid #d7ad55}
+#pv-contact-area h2{color:#e7c779}
+#pv-contact-area a{color:#e7c779}
+dialog{background:var(--panel);border:1px solid #d7ad55;box-shadow:0 22px 70px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,16,10,.72);backdrop-filter:blur(4px)}
+pre{border:1px solid var(--edge);background:rgba(0,0,0,.16)}
+#toast{background:var(--panel);border:1px solid #d7ad55;border-radius:12px;margin:12px;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+#pv-shared h1,#pv-contact-area h2{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+#pv-shared .pv-community-toolbar input{border-color:#53735b}
+#pv-shared .pv-report{border-color:#b83d43!important;color:#f0a2a4!important}
+#pv-shared .pv-report:hover{background:#b83d43!important;color:white!important}
+a.p{background:linear-gradient(135deg,#2c7652,#20583e)!important;border:1px solid #d7ad55!important}
+@media(max-width:760px){
+ nav{background:linear-gradient(180deg,#19372a,#14251e);border-bottom:2px solid #d7ad55}
+ #app main:before{font-size:9px;letter-spacing:.08em}
+ .pv-daily:after{font-size:14px;right:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #list article,#pv-shared article{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+ #list article:hover,#pv-shared article:hover{box-shadow:0 14px 28px rgba(0,0,0,.2)}
+}
+</style>
 </head>
 <body>
 <div id="app">
