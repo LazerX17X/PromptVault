@@ -35,6 +35,16 @@ public sealed class SupabaseCommunityService(IHttpClientFactory factory, IConfig
         request.Content = new StringContent(payload.GetRawText(), Encoding.UTF8, "application/json");
         return SendAsync(request, ct);
     }
+    public Task<(HttpStatusCode StatusCode, string Body)> CreateReportAsync(Guid promptId, string reason, CancellationToken ct)
+    {
+        if (promptId == Guid.Empty) throw new BadHttpRequestException("A valid prompt id is required.");
+        reason = reason?.Trim() ?? "";
+        if (reason.Length is < 1 or > 300) throw new BadHttpRequestException("Report reason must contain 1–300 characters.");
+        var payload = JsonSerializer.Serialize(new { prompt_id = promptId, reason });
+        var request = Request(HttpMethod.Post, "prompt_reports", "");
+        request.Content = new StringContent(payload, Encoding.UTF8, "application/json");
+        return SendAsync(request, ct);
+    }
     public Task<(HttpStatusCode StatusCode, string Body)> UpdateAsync(Guid id, string authorization, JsonElement payload, CancellationToken ct)
     {
         Validate(payload);
