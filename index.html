@@ -109,6 +109,88 @@ article:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--edge))}
 <div class="row"><select id="tag" aria-label="Filter by tag"></select><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="az">Alphabetical</option><option value="used">Recently used</option><option value="most">Most used</option></select><button data-a="layout">Grid or list</button></div>
 <div id="list"></div>
 </main>
+
+<section id="pv-contact-area" aria-label="Contact and legal information">
+  <div class="pv-legal-card">
+    <h2>Contact</h2>
+    <p class="m">Send a message directly to the PromptVault operator.</p>
+    <form id="pv-contact-form">
+      <label for="pv-contact-name">Name</label>
+      <input id="pv-contact-name" name="name" maxlength="100" autocomplete="name" required>
+      <label for="pv-contact-email">Email address</label>
+      <input id="pv-contact-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+      <label for="pv-contact-subject">Subject</label>
+      <input id="pv-contact-subject" name="subject" maxlength="150" required>
+      <label for="pv-contact-message">Message</label>
+      <textarea id="pv-contact-message" name="message" rows="6" maxlength="5000" required></textarea>
+      <div class="pv-honeypot" aria-hidden="true">
+        <label for="pv-contact-website">Leave this field empty</label>
+        <input id="pv-contact-website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+      <label class="pv-consent"><input id="pv-contact-privacy" type="checkbox" required> I have read the <a href="#pv-privacy">privacy information</a> about this contact form.</label>
+      <button class="p" id="pv-contact-submit" type="submit">Send message</button>
+      <p id="pv-contact-status" class="m" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="pv-legal-links">
+    <details id="pv-imprint" class="pv-legal-card">
+      <summary>Imprint / Impressum</summary>
+      <h2>Impressum</h2>
+      <p><strong>Angaben gemäß § 5 DDG</strong></p>
+      <p><strong>Diensteanbieter / Verantwortlicher</strong><br>
+      [VOLLSTÄNDIGER VOR- UND NACHNAME]<br>
+      [STRASSE UND HAUSNUMMER]<br>
+      [PLZ UND ORT]<br>
+      Deutschland</p>
+      <p><strong>Kontakt</strong><br>
+      E-Mail: [KONTAKT-E-MAIL-ADRESSE]<br>
+      [WEITERE SCHNELLE KONTAKTMÖGLICHKEIT, z. B. Telefonnummer oder Kontaktformular]</p>
+      <p><strong>Umsatzsteuer-ID</strong><br>
+      [NUR FALLS VORHANDEN; SONST DIESEN ABSCHNITT ENTFERNEN]</p>
+      <p><strong>Inhaltlich verantwortlich</strong><br>
+      [VOLLSTÄNDIGER NAME UND LADUNGSFÄHIGE ANSCHRIFT, FALLS § 18 ABS. 2 MStV ANWENDBAR IST]</p>
+      <p class="m">Wichtig: Ersetze sämtliche eckigen Platzhalter vor der öffentlichen Nutzung. Keine Fantasieadresse oder Postfachadresse verwenden. Nicht zutreffende Abschnitte löschen.</p>
+    </details>
+
+    <details id="pv-privacy" class="pv-legal-card">
+      <summary>Privacy policy / Datenschutzerklärung</summary>
+      <h2>Datenschutzerklärung</h2>
+      <p><strong>1. Verantwortlicher</strong><br>
+      Verantwortlich für die Datenverarbeitung auf dieser Website ist:<br>
+      [VOLLSTÄNDIGER NAME]<br>
+      [VOLLSTÄNDIGE ANSCHRIFT]<br>
+      E-Mail: [KONTAKT-E-MAIL-ADRESSE]</p>
+
+      <p><strong>2. Hosting über GitHub Pages</strong><br>
+      Diese Website wird über GitHub Pages bereitgestellt. Beim Aufruf der Website verarbeitet der Hosting-Anbieter technisch erforderliche Verbindungsdaten (insbesondere IP-Adresse, Zeitpunkt, angeforderte URL sowie Browser- und Geräteinformationen) in Server- und Sicherheitsprotokollen. Die Verarbeitung dient der Bereitstellung, Stabilität und Sicherheit der Website. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Anbieter ist GitHub, Inc. Weitere Informationen: <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.</p>
+
+      <p><strong>3. Kontaktformular und Supabase</strong><br>
+      Wenn du das Kontaktformular nutzt, verarbeiten wir deinen Namen, deine E-Mail-Adresse, den Betreff und den Nachrichtentext, um deine Anfrage zu bearbeiten und gegebenenfalls Rückfragen zu beantworten. Die Übermittlung erfolgt verschlüsselt über HTTPS. Die Angaben werden in einer Datenbank von Supabase gespeichert. Das verwendete Supabase-Projekt befindet sich in der Region EU West (Irland). Anbieter: Supabase, Inc. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, sofern deine Anfrage auf einen Vertrag oder vorvertragliche Maßnahmen gerichtet ist; ansonsten Art. 6 Abs. 1 lit. f DSGVO (Bearbeitung und Beantwortung eingehender Anfragen). Weitere Informationen: <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase Privacy Policy</a> und <a href="https://supabase.com/legal/dpa" target="_blank" rel="noopener noreferrer">Supabase Data Processing Addendum</a>.</p>
+
+      <p><strong>4. Speicherdauer</strong><br>
+      Kontaktanfragen werden nur so lange gespeichert, wie dies zur Bearbeitung der Anfrage erforderlich ist. Anschließend werden sie gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten oder berechtigten Gründe für eine weitere Speicherung bestehen. Die Löschung erfolgt derzeit manuell durch den Websitebetreiber.</p>
+
+      <p><strong>5. PromptVault-Speicher im Browser</strong><br>
+      PromptVault verwendet den lokalen Browser-Speicher (Local Storage und IndexedDB), um deine eigenen Prompts, Einstellungen und gegebenenfalls lokal ausgewählte Dateien auf deinem Gerät zu speichern. Diese Inhalte werden dadurch nicht automatisch an den Betreiber übertragen. Wenn du Funktionen der Community-Bibliothek verwendest, werden die dafür eingegebenen Daten an Supabase übermittelt. Der lokale Browser-Speicher kann über die Website-Daten-Einstellungen deines Browsers gelöscht werden; dadurch können lokal gespeicherte Inhalte verloren gehen.</p>
+
+      <p><strong>6. Empfänger und Drittlandübermittlungen</strong><br>
+      Empfänger personenbezogener Daten können die für Hosting und Datenbankbetrieb eingesetzten Dienstleister GitHub, Inc. und Supabase, Inc. sowie deren technische Unterauftragnehmer sein. Auch bei Nutzung einer EU-Region können Zugriffe oder Übermittlungen in Drittländer im Rahmen des jeweiligen Anbieterbetriebs nicht pauschal ausgeschlossen werden. Maßgeblich sind die Datenschutzinformationen und Vertragsunterlagen der Anbieter.</p>
+
+      <p><strong>7. Deine Rechte</strong><br>
+      Du hast im Rahmen der gesetzlichen Voraussetzungen das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch gegen Verarbeitungen auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Erteilte Einwilligungen kannst du mit Wirkung für die Zukunft widerrufen. Außerdem hast du das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren.</p>
+
+      <p><strong>8. Pflicht zur Bereitstellung</strong><br>
+      Die Nutzung des Kontaktformulars ist freiwillig. Ohne die als Pflichtfelder markierten Angaben können wir deine Anfrage über das Formular nicht bearbeiten. Alternativ kannst du uns über die im Impressum angegebene E-Mail-Adresse kontaktieren.</p>
+
+      <p><strong>9. Cookies und Tracking</strong><br>
+      Diese Website setzt nach aktuellem Stand keine Werbe- oder Analyse-Tracker ein. Die Anwendung verwendet jedoch Local Storage und IndexedDB für ihre Kernfunktionen (siehe Abschnitt 5). Eingebundene externe Dienste können eigene technische Verbindungen herstellen.</p>
+
+      <p><strong>10. Stand</strong><br>24. Dezember 2026</p>
+      <p class="m">Diese Datenschutzerklärung ist ein technischer Entwurf und muss anhand der tatsächlich eingesetzten Dienste, Einstellungen und Speicherfristen geprüft und vervollständigt werden.</p>
+    </details>
+  </div>
+</section>
 </div>
 <input id="file" type="file" multiple hidden>
 <dialog id="d"></dialog><div id="toast" role="status"></div>
@@ -725,5 +807,62 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   white-space:normal;
 }
 </style>
+
+<style id="pv-legal-contact-styles">
+/* PromptVault legal pages and Supabase contact form */
+#pv-contact-area{max-width:1080px;margin:32px auto 24px;padding:0 16px 24px;color:var(--ink)}
+#pv-contact-area .pv-legal-card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px;margin:14px 0;min-width:0}
+#pv-contact-area h2{margin:0 0 12px}
+#pv-contact-area label{display:block;margin:10px 0 5px}
+#pv-contact-area input:not([type=checkbox]),#pv-contact-area textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+#pv-contact-area textarea{resize:vertical;min-height:120px}
+#pv-contact-area .pv-consent{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+#pv-contact-area .pv-consent input{margin-top:3px;flex:0 0 auto}
+#pv-contact-area .pv-legal-links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#pv-contact-area details summary{cursor:pointer;font-weight:650}
+#pv-contact-area details[open] summary{margin-bottom:16px}
+#pv-contact-area details p{line-height:1.6;overflow-wrap:anywhere}
+#pv-contact-area a{color:var(--acc);text-decoration:underline}
+#pv-contact-area .pv-honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+#pv-contact-area button[disabled]{opacity:.6;cursor:wait}
+@media(max-width:700px){#pv-contact-area{padding:0 12px 20px}#pv-contact-area .pv-legal-links{grid-template-columns:1fr}}
+</style>
+<script>
+/* Supabase-backed contact form. Public clients can INSERT only; RLS denies reads. */
+(()=>{
+ const form=document.getElementById('pv-contact-form');
+ if(!form || !window.supabase) return;
+ const client=window.supabase.createClient(
+   'https://jppameridmjxuincxuke.supabase.co',
+   'sb_publishable_v6TSPutLs6VU-j8UCgAOpg_eyHwv8kY'
+ );
+ const status=document.getElementById('pv-contact-status');
+ const submit=document.getElementById('pv-contact-submit');
+ const started=Date.now();
+ form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(!form.reportValidity()) return;
+   const data=new FormData(form);
+   if(String(data.get('website')||'').trim()) {form.reset();status.textContent='Thank you. Your message has been received.';return;}
+   if(Date.now()-started<1800){status.textContent='Please wait a moment before sending.';return;}
+   const payload={
+     name:String(data.get('name')||'').trim(),
+     email:String(data.get('email')||'').trim(),
+     subject:String(data.get('subject')||'').trim(),
+     message:String(data.get('message')||'').trim()
+   };
+   if(payload.name.length>100||payload.email.length>254||payload.subject.length>150||payload.message.length>5000){status.textContent='Please shorten one or more fields.';return;}
+   submit.disabled=true;status.textContent='Sending…';
+   try{
+     const {error}=await client.from('contact_messages').insert(payload);
+     if(error) throw error;
+     form.reset();status.textContent='Message sent successfully. Thank you!';
+   }catch(error){
+     console.error('Contact form error:',error);
+     status.textContent='The message could not be sent. Please try again later or use the email address in the imprint.';
+   }finally{submit.disabled=false;}
+ });
+})();
+</script>
 </body>
 </html>
