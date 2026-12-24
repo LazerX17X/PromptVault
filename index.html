@@ -414,6 +414,7 @@ if(all&&db)try{localStorage.pvStarter=localStorage.pvStarterEn='1'}catch{}}
 
 /* Additional phased starter library: one-time migration for existing and new browsers. */
 {
+const PHASE_K={C:['Programming','#4f9dff'],A:['Artificial Intelligence','#8b7cff'],I:['Image Generation','#e668b3'],V:['Video Generation','#e66a5c'],B:['Business','#2fbf8f'],W:['Writing','#e0a030'],P:['Productivity','#3fb8c9']};
 const phased=[
 ['C','Requirements to implementation','Phase 1 — Clarify: Ask up to 5 focused questions about users, goals, constraints and success criteria. Phase 2 — Specify: Turn the answers into functional and non-functional requirements with acceptance criteria. Phase 3 — Design: Propose a simple architecture, data model and API boundaries. Phase 4 — Build plan: Break work into small ordered tasks with risks and tests. Do not write code until the plan is approved.'],
 ['C','Debugging investigation workflow','Phase 1 — Reproduce: Identify the exact expected and actual behavior and list missing evidence. Phase 2 — Hypothesize: Give up to 3 likely causes, ranked with reasons. Phase 3 — Verify: Suggest the smallest safe checks that distinguish the causes. Phase 4 — Fix: Provide a minimal patch and explain it. Phase 5 — Regression: Add tests and a short verification checklist. Input: {{CODE_AND_ERROR}}'],
@@ -488,7 +489,7 @@ const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9äöüß]+/g,' ').tri
 const signatures=new Set(items.filter(i=>i.type==='prompt').map(i=>norm(i.title)+'|'+norm(i.content)));
 let added=0;
 for(let n=0;n<phased.length;n++){
- const [key,title,content]=phased[n],category=K[key];
+ const [key,title,content]=phased[n],category=PHASE_K[key];
  const sig=norm(title)+'|'+norm(content);
  if(signatures.has(sig))continue;
  const cat=cats.find(c=>c.name===category[0])||{id:uid(),name:category[0],color:category[1],parent:''};
