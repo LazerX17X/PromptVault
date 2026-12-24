@@ -73,6 +73,30 @@ nav::before{border-bottom-color:var(--pv-holiday-green)}
 .p{background:var(--pv-holiday-green)!important;border-color:var(--pv-holiday-green)!important;color:#fff!important}
 @media(prefers-reduced-motion:no-preference){body:after{content:'✧     ❄       ✦       ❄     ✧';pointer-events:none;position:fixed;z-index:0;top:8px;left:0;right:0;text-align:center;color:rgba(229,189,105,.22);font-size:18px;letter-spacing:clamp(12px,5vw,70px);animation:pv-snow-drift 12s ease-in-out infinite alternate}#app,dialog,#pv-shared,#pv-cookie-banner{position:relative;z-index:1}@keyframes pv-snow-drift{from{transform:translateY(-2px)}to{transform:translateY(9px)}}}
 </style>
+
+/* PromptVault polish: consistent surfaces, responsive spacing and accessible motion */
+:root{--pv-radius:14px;--pv-shadow:0 12px 34px rgba(0,0,0,.14)}
+body{background-image:radial-gradient(ellipse at 12% 0%,rgba(255,91,31,.08),transparent 42%),radial-gradient(ellipse at 100% 10%,rgba(255,255,255,.035),transparent 35%)}
+button,input,select,textarea{border-radius:10px;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+button{font-weight:600}button:active{transform:translateY(1px)}
+article{border-radius:12px;padding:16px;transition:border-color .16s ease,background-color .16s ease}
+article:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--edge))}
+#list{gap:10px;border-top:0}
+#list article{border:1px solid var(--edge);border-top:2px solid var(--c);background:var(--panel)}
+#list article::before{display:none}
+#list article>h3,#list article>small,#list article>p{grid-column:1}
+#list article>.row{grid-column:1;grid-row:auto;justify-self:start;margin-top:12px}
+#pv-shared .pv-wrap{max-width:1080px}
+#pv-shared article{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:16px;margin:12px 0}
+#pv-shared article:before{display:none}
+#pv-shared article>h3,#pv-shared article>small,#pv-shared article>p{grid-column:auto}
+#pv-shared article pre{grid-column:1/-1;max-height:220px}
+#pv-shared .pv-actions{grid-column:1/-1;grid-row:auto;align-self:auto;margin-top:10px}
+.pv-community-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pv-community-toolbar input{flex:1;min-width:180px}
+.pv-report{border-color:#a34b4b!important;color:#e58b8b!important}
+@media(max-width:760px){main{padding:14px}#pv-shared{padding:12px}#pv-shared article{display:block}#pv-shared article pre{max-height:180px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </head>
 <body>
 <div id="app">
@@ -359,6 +383,7 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
    <div class="pv-actions"><button class="p" id="pv-save">Save prompt</button><button id="pv-cancel">Cancel</button></div>
   </div>
   <div class="pv-actions" id="pv-admin-actions"></div>
+  <div class="pv-community-toolbar"><input id="pv-community-search" type="search" placeholder="Search community prompts…" aria-label="Search community prompts"><select id="pv-community-sort" aria-label="Sort community prompts"><option value="new">Newest first</option><option value="az">A–Z</option></select></div>
   <p class="pv-status" id="pv-status" role="status">Connecting…</p>
   <div id="pv-items"></div>
  </div>
@@ -475,7 +500,9 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   const {data,error}=await client.from('prompts').select('id,title,description,content,tags,published,created_at,updated_at').order('updated_at',{ascending:false});
   if(error){status('Could not load prompts: '+error.message+' — Check that supabase/schema.sql was executed.');return;}
   rows=data||[];window.pvCommunityPrompts=rows.filter(row=>row.published).map(row=>({id:'community-'+row.id,type:'prompt',title:row.title,desc:row.description||'',content:row.content,tags:row.tags||'',created:Date.parse(row.created_at)||Date.now(),uses:0,usedAt:0,community:true,sourceId:row.id}));window.pvRenderCommunity?.();status(rows.length+' shared prompt(s).');
-  $id('pv-items').innerHTML=rows.filter(row=>row.published||admin()).map(row=>'<article><h3>'+safe(row.title)+'</h3><small>'+safe(row.tags||'Community prompt')+'</small><p class="m">'+safe(row.description||row.content.slice(0,160))+'</p><div class="pv-actions"><button class="p" data-pv-copy="'+safe(row.id)+'">Copy prompt</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No published prompts yet.</p>';
+  const q=($id('pv-community-search')?.value||'').trim().toLowerCase(),sort=$id('pv-community-sort')?.value||'new';
+  const visible=rows.filter(row=>(row.published||admin())&&(!q||[row.title,row.description,row.content,row.tags].join(' ').toLowerCase().includes(q))).sort((a,b)=>sort==='az'?a.title.localeCompare(b.title):Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+  $id('pv-items').innerHTML=visible.map(row=>'<article><h3>'+safe(row.title)+'</h3><small>'+safe(row.tags||'Community prompt')+'</small><p class="m">'+safe(row.description||row.content.slice(0,160))+'</p><div class="pv-actions"><button class="p" data-pv-copy="'+safe(row.id)+'">Copy prompt</button><button class="pv-report" data-pv-report="'+safe(row.id)+'">Report</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button><small>'+(row.published?'Published':'Draft')+'</small>':'')+'</div></article>').join('')||'<p class="m">No matching community prompts.</p>';
  }
  $id('pv-close').addEventListener('click',close);
  $id('pv-cancel').addEventListener('click',clearForm);
@@ -490,11 +517,14 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   clearForm();await load();
  });
  $id('pv-items').addEventListener('click',async e=>{
+  const report=e.target.closest('[data-pv-report]');if(report){const id=report.dataset.pvReport;if(localStorage.getItem('pv_reported_'+id)){status('You have already reported this prompt from this browser.');return;}const reason=prompt('Why are you reporting this prompt? (Spam, harmful content, copyright, or other)');if(!reason||!reason.trim())return;const detail=reason.trim().slice(0,300);const {error}=await client.from('prompt_reports').insert({prompt_id:id,reason:detail});if(error){status('Report could not be sent: '+error.message);return;}localStorage.setItem('pv_reported_'+id,'1');status('Thank you. Your report was sent to the administrator.');return;}
   const copy=e.target.closest('[data-pv-copy]');if(copy){const row=rows.find(x=>x.id===copy.dataset.pvCopy);if(row){try{await navigator.clipboard.writeText(row.content);status('Prompt copied.');}catch{status('Copy unavailable in this browser.');}}return;}
   const edit=e.target.closest('[data-pv-edit]');if(edit&&admin()){form(rows.find(x=>x.id===edit.dataset.pvEdit));return;}
   const del=e.target.closest('[data-pv-delete]');if(del&&admin()){const row=rows.find(x=>x.id===del.dataset.pvDelete);if(!await confirmDeletePrompt(row?.title))return;const {error}=await client.from('prompts').delete().eq('id',del.dataset.pvDelete);if(error)status('Delete failed: '+error.message);else await load();}
  });
- client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
+ $id('pv-community-search')?.addEventListener('input',()=>{const q=$id('pv-community-search').value;const statusNode=$id('pv-status');statusNode.dataset.filter=q;const sort=$id('pv-community-sort')?.value||'new';const visible=rows.filter(row=>(row.published||admin())&&(!q.trim()||[row.title,row.description,row.content,row.tags].join(' ').toLowerCase().includes(q.trim().toLowerCase()))).sort((a,b)=>sort==='az'?a.title.localeCompare(b.title):Date.parse(b.created_at||0)-Date.parse(a.created_at||0));$id('pv-items').innerHTML=visible.map(row=>'<article><h3>'+safe(row.title)+'</h3><small>'+safe(row.tags||'Community prompt')+'</small><p class="m">'+safe(row.description||row.content.slice(0,160))+'</p><div class="pv-actions"><button class="p" data-pv-copy="'+safe(row.id)+'">Copy prompt</button><button class="pv-report" data-pv-report="'+safe(row.id)+'">Report</button>'+(admin()?'<button data-pv-edit="'+safe(row.id)+'">Edit</button><button data-pv-delete="'+safe(row.id)+'">Delete</button>':'')+'</div></article>').join('')||'<p class="m">No matching community prompts.</p>';});
+  $id('pv-community-sort')?.addEventListener('change',()=>{$id('pv-community-search').dispatchEvent(new Event('input'));});
+  client.auth.onAuthStateChange((_event,session)=>{current=session?.user||null;setTimeout(load,0);});
  window.pvRenderCommunity=()=>{if(document.getElementById('list'))list();};
  window.pvDeleteCommunity=async id=>{if(!admin()){status('Administrator sign-in required.');return;}const row=rows.find(x=>x.id===id);if(!row)return;if(!await confirmDeletePrompt(row.title))return;const {error}=await client.from('prompts').delete().eq('id',id);if(error){status('Delete failed: '+error.message);return;}await load();status('Prompt deleted from the community database.');};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="shared"]');if(b)open();});
