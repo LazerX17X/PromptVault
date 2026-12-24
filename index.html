@@ -197,6 +197,50 @@ a.p{background:linear-gradient(135deg,#2c7652,#20583e)!important;border:1px soli
 @media(max-width:700px){#pv-changelog{padding:0 12px}#pv-changelog .pv-release{padding:14px}#pv-changelog .pv-release-label{margin-left:0}}
 </style>
 
+
+<style id="pv-changelog-layout-fix">
+/* Keep release notes independent from the global prompt-card grid layout. */
+#pv-changelog .pv-release{
+ display:block!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ counter-increment:none!important;
+ width:100%;
+ min-width:0;
+}
+#pv-changelog .pv-release::before{
+ content:none!important;
+ display:none!important;
+}
+#pv-changelog .pv-release-top,
+#pv-changelog .pv-release h3,
+#pv-changelog .pv-release ul,
+#pv-changelog .pv-release li{
+ grid-column:auto!important;
+ grid-row:auto!important;
+ width:auto;
+ max-width:100%;
+}
+#pv-changelog .pv-release ul{
+ display:block!important;
+ padding-left:22px;
+ margin:10px 0 0;
+ list-style:disc outside;
+}
+#pv-changelog .pv-release li{
+ display:list-item!important;
+ margin:8px 0;
+ line-height:1.6;
+ overflow-wrap:anywhere;
+}
+#pv-changelog .pv-release-top{
+ display:flex!important;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:10px;
+}
+#pv-changelog .pv-release h3{display:block!important;margin:12px 0 8px}
+</style>
+
 </head>
 <body>
 <div id="app">
