@@ -512,13 +512,20 @@ col.onSnapshot(s=>{must=s.docs.map(d=>({id:d.id,title:String(d.data().title||'')
   const title=$id('pv-title').value.trim(),content=$id('pv-content').value.trim();
   if(!title||!content){status('Title and prompt are required.');return;}
   const payload={title,description:$id('pv-desc').value.trim(),content,tags:$id('pv-tags').value.trim(),published:admin()?$id('pv-published').checked:false,updated_at:new Date().toISOString()};
-  if(!editing)payload.published=true;
-  const result=editing?await client.from('prompts').update(payload).eq('id',editing):await client.from('prompts').insert(payload);
-  if(result.error){status('Save failed: '+result.error.message);return;}
+  if(editing){
+   const {error}=await client.from('prompts').update(payload).eq('id',editing);
+   if(error){status('Save failed: '+error.message);return;}
+  }else if(admin()){
+   const {error}=await client.from('prompts').insert(payload);
+   if(error){status('Save failed: '+error.message);return;}
+  }else{
+   try{const response=await fetch('https://promptvault-p2vv.onrender.com/api/community-submissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(!response.ok)throw new Error(await response.text());}
+   catch(error){status('Submission failed: '+error.message);return;}
+  }
   clearForm();await load();if(!admin())status('Submission received. It will appear publicly after administrator review.');
  });
  $id('pv-items').addEventListener('click',async e=>{
-  const report=e.target.closest('[data-pv-report]');if(report){const id=report.dataset.pvReport;if(localStorage.getItem('pv_reported_'+id)){status('You have already reported this prompt from this browser.');return;}const reason=prompt('Why are you reporting this prompt? (Spam, harmful content, copyright, or other)');if(!reason||!reason.trim())return;const detail=reason.trim().slice(0,300);const {error}=await client.from('prompt_reports').insert({prompt_id:id,reason:detail});if(error){status('Report could not be sent: '+error.message);return;}localStorage.setItem('pv_reported_'+id,'1');status('Thank you. Your report was sent to the administrator.');return;}
+  const report=e.target.closest('[data-pv-report]');if(report){const id=report.dataset.pvReport;if(localStorage.getItem('pv_reported_'+id)){status('You have already reported this prompt from this browser.');return;}const reason=prompt('Why are you reporting this prompt? (Spam, harmful content, copyright, or other)');if(!reason||!reason.trim())return;const detail=reason.trim().slice(0,300);try{const response=await fetch('https://promptvault-p2vv.onrender.com/api/community-reports',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt_id:id,reason:detail})});if(!response.ok)throw new Error(await response.text());}catch(error){status('Report could not be sent: '+error.message);return;}localStorage.setItem('pv_reported_'+id,'1');status('Thank you. Your report was sent to the administrator.');return;}
   const copy=e.target.closest('[data-pv-copy]');if(copy){const row=rows.find(x=>x.id===copy.dataset.pvCopy);if(row){try{await navigator.clipboard.writeText(row.content);status('Prompt copied.');}catch{status('Copy unavailable in this browser.');}}return;}
   const edit=e.target.closest('[data-pv-edit]');if(edit&&admin()){form(rows.find(x=>x.id===edit.dataset.pvEdit));return;}
   const del=e.target.closest('[data-pv-delete]');if(del&&admin()){const row=rows.find(x=>x.id===del.dataset.pvDelete);if(!await confirmDeletePrompt(row?.title))return;const {error}=await client.from('prompts').delete().eq('id',del.dataset.pvDelete);if(error)status('Delete failed: '+error.message);else await load();}
