@@ -28,11 +28,12 @@ using (
 );
 
 drop policy if exists "Anyone can publish prompts" on public.prompts;
-create policy "Anyone can publish prompts"
+drop policy if exists "Anyone can submit prompts for review" on public.prompts;
+create policy "Anyone can submit prompts for review"
 on public.prompts for insert
 to anon, authenticated
 with check (
-  published = true
+  published = false
   and char_length(trim(title)) between 1 and 200
   and char_length(trim(content)) between 1 and 50000
 );
